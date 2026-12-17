@@ -1,0 +1,73 @@
+# ============================================================
+# 慧英语（HuiEnglish）仓库忽略规则
+# ============================================================
+
+# ---------- 构建产物 ----------
+**/target/
+**/build/
+**/dist/
+*.class
+*.jar
+!tools/**/*.jar
+
+# Maven 本地临时下载
+tools/apache-maven-*/
+tools/maven.zip
+
+# ---------- HarmonyOS / DevEco Studio ----------
+**/oh_modules/
+**/.hvigor/
+**/.preview/
+**/.test/
+**/.appanalyzer/
+**/.cxx/
+**/.idea/
+**/local.properties
+*.hap
+*.har
+*.hsp
+*.app
+*.app.png
+*.iml
+
+# ---------- 签名与本地密钥（绝不入库） ----------
+**/.sign/
+**/sign-config.json5
+*.p12
+*.cer
+*.p7b
+*.csr
+*.jks
+*.keystore
+*.pem
+*.key
+
+# ---------- 本地环境与私有配置 ----------
+.env
+.env.*
+!.env.example
+*.local
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties
+**/application-prod.yml
+**/application-prod.yaml
+**/application-prod.properties
+
+# ---------- 日志与临时文件 ----------
+*.log
+logs/
+*.tmp
+_l.json
+
+# ---------- 其他 IDE / 工具 ----------
+**/.vscode/
+**/.settings/
+**/.classpath
+**/.project
+.workbuddy/
+
+# ---------- 操作系统 ----------
+.DS_Store
+Thumbs.db
+desktop.ini

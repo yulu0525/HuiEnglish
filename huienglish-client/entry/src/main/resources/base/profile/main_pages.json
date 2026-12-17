@@ -1,0 +1,13 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/LoginPage",
+    "pages/ReaderPage",
+    "pages/ReviewPage",
+    "pages/ReportPage",
+    "pages/AiArticlePage",
+    "pages/CetListPage",
+    "pages/WordDetailPage",
+    "pages/ScenePage"
+  ]
+}

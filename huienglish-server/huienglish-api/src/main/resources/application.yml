@@ -1,0 +1,114 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: huienglish-server
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: jdbc:mysql://${DB_HOST:rm-8vb95a66870j9yhkf0o.mysql.zhangbei.rds.aliyuncs.com}:${DB_PORT:3306}/${DB_NAME:hx_english}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false&rewriteBatchedStatements=true
+    username: ${DB_USER:mesDataBaseUser}
+    password: ${DB_PASSWORD:Huixi$%^&*159357}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 10000
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3s
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+  jackson:
+    time-zone: UTC
+    default-property-inclusion: always
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      update-strategy: always
+      insert-strategy: not_null
+      table-prefix:
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  jwt:
+    # 生产环境配置 RSA 密钥 PEM 文件路径；为空时启动自动生成临时密钥对（仅开发）
+    private-key-path: ${JWT_PRIVATE_KEY_PATH:}
+    public-key-path: ${JWT_PUBLIC_KEY_PATH:}
+    access-token-minutes: 30
+    refresh-token-days: 30
+  crypto:
+    # 32 字节 Base64，用于 AES-256-GCM 加密模型 API Key；生产必须配置
+    secret: ${APP_CRYPTO_SECRET:}
+  admin:
+    # 运营后台 X-Admin-Token，生产必须通过环境变量覆盖
+    token: ${APP_ADMIN_TOKEN:change-me-admin-token}
+  sms:
+    # mock | aliyun
+    provider: ${SMS_PROVIDER:mock}
+    limits:
+      per-phone-per-minute: 1
+      per-phone-per-day: 10
+      per-ip-per-hour: 20
+    aliyun:
+      access-key-id: ${ALIYUN_SMS_ACCESS_KEY_ID:}
+      access-key-secret: ${ALIYUN_SMS_ACCESS_KEY_SECRET:}
+      sign-name: ${ALIYUN_SMS_SIGN_NAME:}
+      template-login: ${ALIYUN_SMS_TEMPLATE_LOGIN:}
+      template-register: ${ALIYUN_SMS_TEMPLATE_REGISTER:}
+      template-reset: ${ALIYUN_SMS_TEMPLATE_RESET:}
+      endpoint: ${ALIYUN_SMS_ENDPOINT:https://dysmsapi.aliyuncs.com}
+  huawei:
+    # 华为账号一键登录（AGC 应用 Client ID / Client Secret），已直接写入默认值，环境变量可覆盖
+    client-id: ${HUAWEI_CLIENT_ID:6917624711282738251}
+    client-secret: ${HUAWEI_CLIENT_SECRET:90cc8eefe1c6312037524e1ccdc2fd728713e02c17c1579b6ab9afaec9c1af95}
+    # 本地联调可临时设为 true 走模拟账号；真实华为账号登录必须为 false
+    mock: ${HUAWEI_MOCK:false}
+    mock-openid: ${HUAWEI_MOCK_OPENID:mock-openid-001}
+    mock-phone: ${HUAWEI_MOCK_PHONE:13800000000}
+  nls:
+    app-key: ${ALIYUN_NLS_APP_KEY:}
+    access-token: ${ALIYUN_NLS_ACCESS_TOKEN:}
+    expire-at: ${ALIYUN_NLS_EXPIRE_AT:}
+  ai:
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:30}
+
+logging:
+  level:
+    root: INFO
+    com.hx.huixienglish: INFO
+    org.springframework.security: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-}] %logger{36} - %msg%n"

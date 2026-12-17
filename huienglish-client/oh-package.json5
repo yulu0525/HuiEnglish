@@ -1,0 +1,8 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "huienglish",
+  "version": "1.0.0",
+  "description": "慧英语 HuiEnglish HarmonyOS 客户端",
+  "dependencies": {},
+  "devDependencies": {}
+}

@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>慧英语 HuiEnglish · HarmonyOS 英语学习应用 设计方案</title>
+<style>
+:root{
+  --brand:#1F6F5C; --brand-dark:#14483C; --brand-50:#E9F2EF; --brand-100:#D6E8E2;
+  --amber:#B9722A; --amber-50:#FAF0E1;
+  --paper:#FBFAF7; --card:#FFFFFF; --ink:#17191A; --ink-2:#5B6467; --ink-3:#8C9498;
+  --line:#E7E2D8; --line-2:#F0EDE6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px 110px}
+a{color:inherit}
+.hero{padding:60px 0 30px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap}
+.hero h1{font-size:42px;line-height:1.2;margin:14px 0 10px;letter-spacing:.01em;font-weight:600}
+.hero h1 span{color:var(--brand)}
+.badge{display:inline-block;background:var(--brand-50);color:var(--brand);border-radius:999px;padding:3px 12px;font-size:12px;margin-right:6px;letter-spacing:.02em}
+.hero p{margin:0;color:var(--ink-2);font-size:15px;max-width:620px}
+.hero-meta{font-size:12px;color:var(--ink-3);text-align:right;white-space:nowrap}
+.toc{display:flex;flex-wrap:wrap;gap:8px;padding:18px 0;position:sticky;top:0;background:rgba(251,250,247,.94);backdrop-filter:blur(10px);z-index:20;border-bottom:1px solid var(--line);margin-bottom:8px}
+.toc a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:5px 13px;border-radius:8px;background:#fff;border:1px solid var(--line);transition:.15s}
+.toc a:hover{color:var(--brand);border-color:var(--brand);background:var(--brand-50)}
+section{padding-top:58px;scroll-margin-top:64px}
+h2{font-size:25px;margin:0 0 8px;display:flex;align-items:baseline;gap:12px;font-weight:600;letter-spacing:.01em}
+h2 .num{font-size:12px;color:var(--brand);font-family:ui-monospace,Consolas,monospace;letter-spacing:.1em;font-weight:500}
+.lead{color:var(--ink-2);font-size:14.5px;margin:0 0 26px;max-width:760px}
+h3{font-size:16px;margin:34px 0 14px;font-weight:600;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--brand)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h4{margin:0 0 6px;font-size:14px;font-weight:600}
+.card p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.7}
+.card .k{font-size:11px;color:var(--brand);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;font-family:ui-monospace,Consolas,monospace}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th{background:#F5F2EB;text-align:left;font-weight:500;padding:10px 14px;font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--line-2);vertical-align:top;color:#2A2E30}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td:first-child{white-space:nowrap}
+code{background:#F1EFE9;padding:1px 5px;border-radius:4px;font-size:12px;font-family:ui-monospace,Consolas,monospace;color:#2C4A42}
+pre.code{background:#1B2A26;color:#D7E4DF;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.75;margin:14px 0}
+pre.code .c{color:#7E948D}
+pre.code .k{color:#8FCBBA}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--brand-50);color:var(--brand);margin:2px 4px 2px 0}
+.pill.a{background:var(--amber-50);color:var(--amber)}
+.quote{border-left:3px solid var(--brand);background:#fff;padding:14px 20px;border-radius:0 12px 12px 0;font-size:14px;color:#2A2E30;margin:18px 0}
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,300px));gap:34px 26px;justify-content:start;overflow-x:auto;padding-bottom:6px}
+.pw{width:300px}
+.pw .cap{margin-top:12px;font-size:12px;color:var(--ink-3);line-height:1.55}
+.pw .cap b{display:block;color:var(--ink);font-weight:600;font-size:13.5px;margin-bottom:1px}
+.pw .cap b em{font-style:normal;color:var(--brand);font-family:ui-monospace,monospace;font-size:11px;margin-right:6px}
+.phone{width:300px;height:634px;border-radius:32px;background:#fff;border:1px solid #D9D4C9;box-shadow:0 20px 40px -28px rgba(20,40,35,.5);overflow:hidden;position:relative;display:flex;flex-direction:column;font-size:11px;line-height:1.5}
+.sbar{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:10px;color:#788085;flex:none}
+.pbody{flex:1;padding:0 15px;overflow:hidden;position:relative}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:52px;display:flex;background:#fff;border-top:1px solid #EFEBE3;align-items:center;z-index:5}
+.tabbar div{flex:1;text-align:center;font-size:10px;color:#A0A8AC}
+.tabbar div.on{color:var(--brand);font-weight:600}
+.tabbar i{display:block;width:15px;height:15px;margin:0 auto 3px;border-radius:5px;background:#DDE6E2}
+.tabbar div.on i{background:var(--brand)}
+.p-title{font-size:16px;font-weight:600}
+.p-sub{font-size:10px;color:var(--ink-3)}
+.sec-t{font-size:12px;font-weight:600;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sec-t span{font-weight:400;font-size:10px;color:var(--ink-3)}
+.flex{display:flex;align-items:center}
+.between{justify-content:space-between}
+.spk{width:22px;height:22px;border-radius:50%;background:var(--brand-50);color:var(--brand);display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex:none}
+.bar{height:4px;border-radius:2px;background:#EDEAE2;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:2px}
+.tag{font-size:9px;padding:1px 6px;border-radius:4px;background:#F2F0E9;color:#6D7579}
+.tag.g{background:var(--brand-50);color:var(--brand)}
+.tag.y{background:var(--amber-50);color:var(--amber)}
+.hr{height:1px;background:#F1EEE7;margin:10px 0}
+.chip{flex:none;font-size:10px;padding:4px 11px;border-radius:999px;border:1px solid #E6E2D8;color:#6D7579;background:#fff}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.scroll-x{display:flex;gap:6px;overflow:hidden;padding-bottom:2px}
+.note{font-size:11px;color:var(--ink-3);text-align:center;margin-top:10px}
+.flow{display:flex;align-items:center;gap:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;overflow-x:auto}
+.flow .st{flex:1;min-width:130px;text-align:center;padding:0 6px}
+.flow .st .n{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
+.flow .st b{display:block;font-size:13.5px;margin-bottom:3px}
+.flow .st span{font-size:11.5px;color:var(--ink-2)}
+.flow .ar{color:#C9C3B6;font-size:16px;flex:none;padding:0 4px}
+.tree{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px;font-size:13px;line-height:2.1;font-family:ui-monospace,Consolas,"Microsoft YaHei",monospace;color:#2A2E30;overflow-x:auto}
+.tree b{color:var(--brand);font-weight:600}
+.tree i{font-style:normal;color:var(--ink-3)}
+.layer{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.layer .lh{font-size:12px;color:var(--brand);font-weight:600;letter-spacing:.06em;margin-bottom:10px;font-family:ui-monospace,monospace}
+.blocks{display:flex;flex-wrap:wrap;gap:8px}
+.blk{font-size:12.5px;padding:7px 12px;border-radius:8px;background:#F6F4EE;border:1px solid #EAE6DC;color:#2A2E30}
+.blk.b{background:var(--brand-50);border-color:var(--brand-100);color:var(--brand-dark)}
+.blk.a{background:var(--amber-50);border-color:#F0DFC6;color:#8A5620}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.road .ph{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.road .ph .w{font-size:11px;color:var(--brand);font-family:ui-monospace,monospace;letter-spacing:.06em}
+.road .ph b{display:block;margin:4px 0 6px;font-size:13.5px}
+.road .ph span{font-size:12px;color:var(--ink-2);line-height:1.65;display:block}
+footer{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div>
+      <div class="badge">HarmonyOS NEXT</div><div class="badge">ArkTS / ArkUI</div><div class="badge">API 12+</div>
+      <h1>慧<span>英语</span></h1>
+      <p>在真实阅读中记住单词。一款鸿蒙原生的英语学习应用：读得懂、记得住、用得上。</p>
+    </div>
+    <div class="hero-meta">产品与技术方案 · v1.7<br>2026-12-17</div>
+  </div>
+
+  <nav class="toc">
+    <a href="#s1">01 产品定位</a>
+    <a href="#s2">02 功能全景</a>
+    <a href="#s3">03 信息架构</a>
+    <a href="#s4">04 界面布局</a>
+    <a href="#s5a">05 发音引擎</a>
+    <a href="#s6a">06 AI 与模型</a>
+    <a href="#s5">07 技术架构</a>
+    <a href="#s6">08 数据模型</a>
+    <a href="#s7">09 核心算法</a>
+    <a href="#s8">10 工程结构</a>
+    <a href="#s11">11 服务端架构</a>
+    <a href="#s12">12 用户与认证</a>
+    <a href="#s13">13 数据同步</a>
+    <a href="#s14">14 学习报表</a>
+    <a href="#s9">15 排期与风险</a>
+    <a href="#sA">附录A 内容获取</a>
+  </nav>
+
+  <!-- 01 -->
+  <section id="s1">
+    <h2><span class="num">01</span>产品定位</h2>
+    <p class="lead">慧英语不做"背单词软件"，做的是「以阅读为主线的词汇积累工具」。用户在文章中遇到生词，一键查词、听发音、看词根拆解，自动收入生词本并归入词根家族与场景标签，随后进入遗忘曲线复习，最终在场景表达里被用出来。</p>
+
+    <div class="flow">
+      <div class="st"><div class="n">1</div><b>读</b><span>分级文章<br>点词即查</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">2</div><b>查</b><span>发音释义<br>词根拆解</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">3</div><b>记</b><span>一键入库<br>自动归类</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">4</div><b>复</b><span>间隔重复<br>闪卡评分</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">5</div><b>用</b><span>场景词表<br>例句输出</span></div>
+    </div>
+
+    <h3>目标用户</h3>
+    <div class="grid3">
+      <div class="card"><div class="k">备考人群</div><h4>四六级 / 考研 / 雅思托福</h4><p>需要按词频与难度分层刷词，重视掌握度统计和复习效率。</p></div>
+      <div class="card"><div class="k">职场人群</div><h4>要读英文文档与邮件</h4><p>痛点不是不会背，而是看得慢。需要阅读中即时查词和场景词汇。</p></div>
+      <div class="card"><div class="k">兴趣人群</div><h4>想重拾英语的普通人</h4><p>碎片时间、门槛低，靠"每日一词 + 短阅读"维持习惯。</p></div>
+    </div>
+
+    <h3>四条设计原则</h3>
+    <div class="grid2">
+      <div class="card"><h4>真实语境优先</h4><p>词条必须带原文例句与出处，生词本保留"你是在哪句话里遇到它的"。</p></div>
+      <div class="card"><h4>词根串联记忆</h4><p>每个单词挂到词根家族，用"同一家族一串词"对抗孤立记忆。</p></div>
+      <div class="card"><h4>场景落地</h4><p>12 个生活办公场景，把词表变成可以用出去的表达包。</p></div>
+      <div class="card"><h4>轻量高频</h4><p>单次学习 3–8 分钟，桌面卡片 + 提醒维持每日打开。</p></div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <h2><span class="num">02</span>功能全景</h2>
+    <p class="lead">共 7 个功能域，对应鸿蒙平台能力如下。</p>
+    <table class="tbl">
+      <thead><tr><th style="width:130px">功能域</th><th>核心能力</th><th style="width:230px">鸿蒙能力 / API</th></tr></thead>
+      <tbody>
+        <tr><td><b>英文阅读</b></td><td>分级文章书架、阅读器、点词查词、长按选句、生词高亮、字号调节、进度记忆</td><td>ArkUI 声明式布局、<code>relationalStore</code>、Text / RichEditor</td></tr>
+        <tr><td><b>单词发音</b></td><td>真人录音包 + 云端神经 TTS + 系统 TTS 四级降级；英/美双口音、逐词高亮、变速不变调、跟读评分（阿里云口语评测）</td><td>AVPlayer、SoundPool、阿里云智能语音交互 2.0（NLS 口语评测 / 语音合成）、Core Speech Kit 兜底</td></tr>
+        <tr><td><b>AI 辅助</b></td><td>AI 生成阅读文章、改写调级、单词讲解、串词短文、场景对话；<b>模型由服务端统一配置，用户按额度使用</b>（千问 / DeepSeek / OpenAI 兼容）</td><td>Network Kit <code>http</code>（SSE 流式）· 服务端 Spring AI Alibaba</td></tr>
+        <tr><td><b>词根词缀</b></td><td>词根 / 前缀 / 后缀库、放射状词族图谱、单词拆解、词源故事</td><td>预置 JSON 词库 + 本地索引</td></tr>
+        <tr><td><b>生词记录</b></td><td>一键加入、上下文句子留存、掌握度分级、按场景/词根自动归类、笔记</td><td><code>relationalStore</code> RDB、<code>preferences</code></td></tr>
+        <tr><td><b>单词分类</b></td><td>12 个生活办公场景词表、主题标签、CEFR 难度分级、词频排序</td><td>静态 JSON + 标签多对多关系表</td></tr>
+        <tr><td><b>间隔复习</b></td><td>SM-2 遗忘曲线调度、闪卡翻面、四档评分、每日新词/复习配额</td><td>RDB 队列 + <code>reminderAgentManager</code></td></tr>
+        <tr><td><b>账号与同步</b></td><td>手机号注册、密码登录、短信验证码登录、密码找回、华为一键登录；多设备增量同步</td><td>Spring Boot 3（Java 17）、Spring Security、Redis、MySQL 8.0、阿里云短信 SMS</td></tr>
+        <tr><td><b>学习报表</b></td><td>日报 / 周报 / 月报 / 年报；打卡日历、趋势图、词根分布、年度报告长图</td><td>服务端预聚合 + 本地 <code>hx_daily_stat</code> + Canvas</td></tr>
+        <tr><td><b>桌面周边</b></td><td>每日一词服务卡片、桌面快捷复习</td><td>Form Kit（FormExtensionAbility）</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <h2><span class="num">03</span>信息架构</h2>
+    <p class="lead">底部四个一级入口：今日 / 阅读 / 词汇 / 我的。复习不占 Tab，从「今日」的主卡片进入，避免主导航被学习流程绑架。</p>
+    <div class="tree">
+<b>慧英语</b>
+├── <b>今日</b>　学习仪表盘
+│   ├── 今日任务（待复习 18 · 新词 10）→ 进入复习
+│   ├── 每日一词（可听发音 / 一键入库）
+│   ├── 继续阅读（上次读到第几段）
+│   └── 场景速览（最近学过的场景）
+├── <b>阅读</b>
+│   ├── 文章书架（按 CEFR 分级 / 主题 / 已读）
+│   ├── 阅读器
+│   │   └── 点词 → <b>查词浮层</b> → 单词详情 / 词根详情
+│   └── 阅读记录与生词高亮
+├── <b>词汇</b>　三段式切换
+│   ├── 生词本（全部 / 学习中 / 已掌握；按场景、词根、时间筛选）
+│   ├── 词根词缀（前缀 · 词根 · 后缀 → 词根详情图谱）
+│   └── 场景词表（12 场景 → 词表 → 场景例句）
+├── <b>复习</b>　（由今日进入）
+│   └── 闪卡 → 四档评分 → 计算下次复习时间
+└── <b>我的</b>
+    ├── 学习数据（打卡日历 / 曲线 / 掌握率）
+    ├── 设置（口音、每日目标、提醒时间、字号、主题）
+    └── 词库版本与关于
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <h2><span class="num">04</span>界面布局与示意图</h2>
+    <p class="lead">以下为 375 × 812 逻辑像素下的高保真布局稿（按 0.8 比例绘制），共 16 屏。视觉基调是"纸书 + 荧光笔"：米白底、墨绿主色、琥珀色做生词高亮与提醒。v1.1 新增 10–12 屏：AI 生成文章、模型配置、跟读评分；v1.2 新增 13–16 屏：登录注册、找回密码、学习报表、年度报告。</p>
+
+    <h3>视觉规范</h3>
+    <div class="grid3">
+      <div class="card"><div class="k">Color</div><h4>主色 墨绿 #1F6F5C</h4><p>浅色 #E9F2EF　强调 琥珀 #B9722A<br>纸底 #FBFAF7　分割 #E7E2D8</p></div>
+      <div class="card"><div class="k">Type</div><h4>HarmonyOS Sans</h4><p>标题 20/24 Medium　正文 15/24 Regular<br>注释 12/18　音标用等宽字族</p></div>
+      <div class="card"><div class="k">Shape</div><h4>圆角 16 · 间距 8 栅格</h4><p>卡片圆角 16px，按钮 12px，胶囊 999px<br>页面左右留白 16px</p></div>
+    </div>
+
+    <h3>十六屏核心界面</h3>
+    <div class="screens">
+
+      <!-- 1 今日 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 10px">
+              <div><div class="p-title">慧英语</div><div class="p-sub">12月17日 周三 · 连续学习 12 天</div></div>
+              <div style="width:32px;height:32px;border-radius:50%;background:var(--brand-50);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">林</div>
+            </div>
+
+            <div style="background:var(--brand);border-radius:16px;padding:14px 16px;color:#fff">
+              <div style="font-size:10px;opacity:.8">今日待复习</div>
+              <div style="font-size:30px;font-weight:600;line-height:1.25">18<span style="font-size:11px;font-weight:400;opacity:.85"> 词</span></div>
+              <div class="flex" style="gap:12px;font-size:10px;opacity:.85;margin:4px 0 12px">
+                <span>新词 10</span><span>已掌握 88</span><span>正确率 86%</span>
+              </div>
+              <div style="background:#fff;color:var(--brand);border-radius:10px;text-align:center;padding:8px;font-size:12px;font-weight:600">开始复习 →</div>
+            </div>
+
+            <div class="sec-t">每日一词 <span>12 / 17</span></div>
+            <div style="border:1px solid #EFEBE3;border-radius:14px;padding:12px 14px">
+              <div class="flex between"><b style="font-size:15px">serendipity</b><span class="spk">▶</span></div>
+              <div style="color:var(--ink-3);font-size:10px;font-family:monospace">/ˌserənˈdɪpəti/  n.</div>
+              <div style="margin:3px 0 6px">意外发现美好事物的运气</div>
+              <div style="color:#6D7579;font-size:10px;font-style:italic">Finding this café was pure serendipity.</div>
+            </div>
+
+            <div class="sec-t">继续</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div style="border:1px solid #EFEBE3;border-radius:12px;padding:10px">
+                <div style="font-size:9px;color:var(--brand)">继续阅读</div>
+                <div style="font-weight:600;font-size:11.5px;margin:2px 0">How We Learn Words</div>
+                <div class="bar"><i style="width:42%"></i></div>
+              </div>
+              <div style="border:1px solid #EFEBE3;border-radius:12px;padding:10px">
+                <div style="font-size:9px;color:var(--amber)">场景词表</div>
+                <div style="font-weight:600;font-size:11.5px;margin:2px 0">职场会议</div>
+                <div class="bar"><i style="width:30%;background:var(--amber)"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="on"><i></i>今日</div><div><i></i>阅读</div><div><i></i>词汇</div><div><i></i>我的</div>
+          </div>
+        </div>
+        <div class="cap"><b><em>01</em>今日首页</b>学习仪表盘：今日任务、每日一词、续读入口三块，一屏解决"今天学什么"。</div>
+      </div>
+
+      <!-- 2 阅读器 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 12px">
+              <span style="font-size:15px;color:#6D7579">‹</span>
+              <span style="font-size:12px;font-weight:600">How We Learn Words</span>
+              <span style="font-size:12px;color:var(--ink-3)">Aa</span>
+            </div>
+            <div style="font-size:9.5px;color:var(--ink-3);letter-spacing:.08em;margin-bottom:8px">B1 · 6 MIN READ · 482 WORDS</div>
+            <div style="font-size:12.5px;line-height:1.95;color:#2A2E30">
+              <p style="margin:0 0 10px">Most of us forget a new word within days. Researchers call this the <span style="background:var(--amber-50);border-bottom:1.5px solid var(--amber);padding:0 1px">forgetting curve</span>, and it explains why rereading lists rarely works.</p>
+              <p style="margin:0 0 10px">The fix is not more effort but better timing. Each time you recall a word just before you would forget it, the <span style="background:var(--amber-50);border-bottom:1.5px solid var(--amber);padding:0 1px">retention</span> grows stronger.</p>
+              <p style="margin:0">Context matters too. A word met inside a real <span style="text-decoration:underline;text-decoration-style:dotted">sentence</span> carries its own memory hook.</p>
+            </div>
+            <div style="position:absolute;left:15px;right:15px;bottom:14px;background:#fff;border:1px solid #EFEBE3;border-radius:12px;padding:9px 12px" class="flex between">
+              <span style="font-size:10px;color:var(--ink-3)">第 3 / 12 段 · 生词 6 个</span>
+              <span style="font-size:10px;color:var(--brand);font-weight:600">已加 3</span>
+            </div>
+          </div>
+        </div>
+        <div class="cap"><b><em>02</em>阅读器</b>正文点词即查，生词以琥珀底纹常驻高亮，底部常驻进度与生词计数。</div>
+      </div>
+
+      <!-- 3 查词浮层 -->
+      <div class="pw">
+        <div class="phone" style="background:#F2EFE8">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody" style="opacity:.32;filter:blur(.4px)">
+            <div style="font-size:12.5px;line-height:1.95;padding-top:20px">
+              <p style="margin:0 0 10px">Most of us forget a new word within days. Researchers call this the forgetting curve, and it explains why rereading lists rarely works.</p>
+              <p style="margin:0 0 10px">The fix is not more effort but better timing. Each time you recall a word just before you would forget it, the retention grows stronger.</p>
+            </div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:392px;background:#fff;border-radius:20px 20px 0 0;padding:8px 16px 14px;box-shadow:0 -8px 24px -12px rgba(0,0,0,.18)">
+            <div style="width:34px;height:4px;border-radius:2px;background:#E2DED4;margin:0 auto 12px"></div>
+            <div class="flex between">
+              <b style="font-size:19px">retention</b>
+              <div class="flex" style="gap:5px">
+                <span class="spk" style="width:26px;height:26px">英</span>
+                <span class="spk" style="width:26px;height:26px;background:var(--amber-50);color:var(--amber)">美</span>
+              </div>
+            </div>
+            <div style="color:var(--ink-3);font-size:11px;font-family:monospace">/rɪˈtenʃn/</div>
+            <div style="margin:8px 0 2px;font-size:13px"><span style="color:var(--brand);font-weight:600">n.</span> 保留；记忆力；滞留</div>
+
+            <div style="background:#FAF8F3;border-radius:12px;padding:10px 12px;margin:10px 0">
+              <div style="font-size:10px;color:var(--brand);letter-spacing:.06em;margin-bottom:5px">词根拆解</div>
+              <div class="flex" style="gap:5px;font-size:11.5px;flex-wrap:wrap">
+                <span style="background:var(--brand-50);border-radius:6px;padding:3px 7px"><b>re-</b> 回</span>
+                <span style="color:#B5AFA2">+</span>
+                <span style="background:var(--brand-50);border-radius:6px;padding:3px 7px"><b>ten</b> 握持</span>
+                <span style="color:#B5AFA2">+</span>
+                <span style="background:var(--brand-50);border-radius:6px;padding:3px 7px"><b>-tion</b> 名词</span>
+              </div>
+              <div style="font-size:10.5px;color:var(--ink-2);margin-top:6px">握住不让走 → 保留、记住</div>
+            </div>
+
+            <div style="font-size:11px;line-height:1.7">
+              <div class="flex between"><span>Sleep improves memory <b>retention</b>.</span><span class="spk" style="width:18px;height:18px;font-size:8px">▶</span></div>
+              <div style="color:var(--ink-3);font-size:10px">睡眠能增强记忆的保持。</div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:14px">
+              <div style="background:var(--brand);color:#fff;border-radius:11px;text-align:center;padding:9px;font-size:12px;font-weight:600">☆ 加入生词本</div>
+              <div style="border:1px solid #E6E2D8;border-radius:11px;text-align:center;padding:9px;font-size:12px;color:var(--ink-2)">已掌握</div>
+            </div>
+          </div>
+        </div>
+        <div class="cap"><b><em>03</em>查词浮层</b>底部抽屉承载释义、发音、词根拆解与例句，两个主操作直接完成"记"。</div>
+      </div>
+
+      <!-- 4 生词本 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 10px">
+              <span class="p-title">词汇</span><span style="font-size:12px;color:var(--ink-3)">搜索</span>
+            </div>
+            <div style="display:flex;gap:4px;background:#F3F1EA;border-radius:10px;padding:3px;font-size:11px;text-align:center">
+              <div style="flex:1;background:#fff;border-radius:8px;padding:5px;font-weight:600">生词本</div>
+              <div style="flex:1;padding:5px;color:var(--ink-3)">词根</div>
+              <div style="flex:1;padding:5px;color:var(--ink-3)">场景</div>
+            </div>
+            <div class="flex" style="gap:16px;margin:12px 2px 10px">
+              <div><div style="font-size:17px;font-weight:600">236</div><div style="font-size:9px;color:var(--ink-3)">全部</div></div>
+              <div><div style="font-size:17px;font-weight:600;color:var(--amber)">148</div><div style="font-size:9px;color:var(--ink-3)">学习中</div></div>
+              <div><div style="font-size:17px;font-weight:600;color:var(--brand)">88</div><div style="font-size:9px;color:var(--ink-3)">已掌握</div></div>
+            </div>
+            <div class="scroll-x" style="margin-bottom:8px">
+              <span class="chip on">全部</span><span class="chip">今天</span><span class="chip">按场景</span><span class="chip">按词根</span>
+            </div>
+            <div style="font-size:11px">
+              <div class="flex between" style="padding:8px 0;border-bottom:1px solid #F3F0E9">
+                <div><b style="font-size:13px">retention</b> <span style="color:var(--ink-3);font-size:9.5px;font-family:monospace">/rɪˈtenʃn/</span><div style="color:#6D7579;font-size:10px">n. 保留；记忆力</div></div>
+                <div style="text-align:right"><span class="tag g">学习中</span><div style="font-size:9px;color:var(--ink-3);margin-top:3px">3 天后</div></div>
+              </div>
+              <div class="flex between" style="padding:8px 0;border-bottom:1px solid #F3F0E9">
+                <div><b style="font-size:13px">cognitive</b> <span style="color:var(--ink-3);font-size:9.5px;font-family:monospace">/ˈkɒɡnətɪv/</span><div style="color:#6D7579;font-size:10px">a. 认知的</div></div>
+                <div style="text-align:right"><span class="tag y">今天复习</span><div style="font-size:9px;color:var(--ink-3);margin-top:3px">+ 职场</div></div>
+              </div>
+              <div class="flex between" style="padding:8px 0;border-bottom:1px solid #F3F0E9">
+                <div><b style="font-size:13px">serendipity</b> <span style="color:var(--ink-3);font-size:9.5px;font-family:monospace">/ˌserənˈdɪpəti/</span><div style="color:#6D7579;font-size:10px">n. 意外之喜</div></div>
+                <div style="text-align:right"><span class="tag">新词</span><div style="font-size:9px;color:var(--ink-3);margin-top:3px">来自阅读</div></div>
+              </div>
+              <div class="flex between" style="padding:8px 0;border-bottom:1px solid #F3F0E9">
+                <div><b style="font-size:13px">maintain</b> <span style="color:var(--ink-3);font-size:9.5px;font-family:monospace">/meɪnˈteɪn/</span><div style="color:#6D7579;font-size:10px">v. 维持；维修</div></div>
+                <div style="text-align:right"><span class="tag">已掌握</span><div style="font-size:9px;color:var(--ink-3);margin-top:3px">同根 ten</div></div>
+              </div>
+              <div class="flex between" style="padding:8px 0">
+                <div><b style="font-size:13px">prospect</b> <span style="color:var(--ink-3);font-size:9.5px;font-family:monospace">/ˈprɒspekt/</span><div style="color:#6D7579;font-size:10px">n. 前景；展望</div></div>
+                <div style="text-align:right"><span class="tag g">学习中</span><div style="font-size:9px;color:var(--ink-3);margin-top:3px">7 天后</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div><i></i>今日</div><div><i></i>阅读</div><div class="on"><i></i>词汇</div><div><i></i>我的</div>
+          </div>
+        </div>
+        <div class="cap"><b><em>04</em>生词本</b>顶部三段切换串联"生词本 / 词根 / 场景"，列表项直接显示下次复习时间与归类来源。</div>
+      </div>
+
+      <!-- 5 闪卡复习 -->
+      <div class="pw">
+        <div class="phone" style="background:#FAF8F3">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 8px">
+              <span style="font-size:14px;color:#6D7579">‹ 退出</span>
+              <span style="font-size:11px;color:var(--ink-3)">8 / 18</span>
+            </div>
+            <div class="bar" style="margin-bottom:14px"><i style="width:44%"></i></div>
+
+            <div style="background:#fff;border:1px solid #EFEBE3;border-radius:18px;padding:20px 16px;height:318px;display:flex;flex-direction:column">
+              <div class="flex between"><b style="font-size:22px">retention</b><span class="spk" style="width:26px;height:26px">▶</span></div>
+              <div style="color:var(--ink-3);font-size:11px;font-family:monospace;margin-bottom:14px">/rɪˈtenʃn/ · n.</div>
+              <div style="border-top:1px dashed #E9E4D9;padding-top:12px">
+                <div style="font-size:12.5px;line-height:1.8">n. 保留；记忆力；滞留</div>
+                <div style="background:#FAF8F3;border-radius:10px;padding:8px 10px;margin:10px 0;font-size:10.5px">
+                  <b style="color:var(--brand)">re-</b> 回 + <b style="color:var(--brand)">ten</b> 握持 + <b style="color:var(--brand)">-tion</b> 名词 → 握住不放
+                </div>
+                <div style="font-size:11px;font-style:italic;color:#3A3F42">Sleep improves memory retention.</div>
+                <div style="font-size:10px;color:var(--ink-3)">睡眠可以增强记忆的保持。</div>
+              </div>
+              <div style="margin-top:auto;font-size:9.5px;color:#B5AFA2;text-align:center">来自：《How We Learn Words》第 2 段</div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px">
+              <div style="text-align:center"><div style="border-radius:10px;padding:9px 0;font-size:11px;background:#F7E7E3;color:#9C442F;font-weight:600">忘记</div><div style="font-size:8.5px;color:var(--ink-3);margin-top:3px">1 天后</div></div>
+              <div style="text-align:center"><div style="border-radius:10px;padding:9px 0;font-size:11px;background:#FBF0E1;color:var(--amber);font-weight:600">模糊</div><div style="font-size:8.5px;color:var(--ink-3);margin-top:3px">2 天后</div></div>
+              <div style="text-align:center"><div style="border-radius:10px;padding:9px 0;font-size:11px;background:var(--brand-50);color:var(--brand);font-weight:600">认识</div><div style="font-size:8.5px;color:var(--ink-3);margin-top:3px">6 天后</div></div>
+              <div style="text-align:center"><div style="border-radius:10px;padding:9px 0;font-size:11px;background:var(--brand);color:#fff;font-weight:600">熟练</div><div style="font-size:8.5px;color:var(--ink-3);margin-top:3px">16 天后</div></div>
+            </div>
+            <div class="note">点击卡片翻面 · 评分后按 SM-2 计算下次复习</div>
+          </div>
+        </div>
+        <div class="cap"><b><em>05</em>闪卡复习</b>正面只给词形与音标，翻面显示释义、词根、例句与出处；四档评分直接映射间隔天数。</div>
+      </div>
+
+      <!-- 6 词根列表 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 10px">
+              <span class="p-title">词根词缀</span><span style="font-size:12px;color:var(--ink-3)">128 个</span>
+            </div>
+            <div style="display:flex;gap:4px;background:#F3F1EA;border-radius:10px;padding:3px;font-size:11px;text-align:center">
+              <div style="flex:1;background:#fff;border-radius:8px;padding:5px;font-weight:600">词根</div>
+              <div style="flex:1;padding:5px;color:var(--ink-3)">前缀</div>
+              <div style="flex:1;padding:5px;color:var(--ink-3)">后缀</div>
+            </div>
+            <div style="background:#F6F4EE;border-radius:10px;padding:7px 12px;font-size:11px;color:var(--ink-3);margin:10px 0 12px">搜索词根或中文含义</div>
+
+            <div style="border:1px solid #EFEBE3;border-radius:14px;padding:11px 13px;margin-bottom:9px">
+              <div class="flex between"><div><b style="font-size:15px">spect</b> <span style="font-size:10px;color:var(--ink-3)">拉丁 · 看</span></div><span style="font-size:10px;color:var(--brand)">32 词 ›</span></div>
+              <div style="font-size:10.5px;color:#6D7579;margin-top:4px">inspect · respect · prospect · spectator</div>
+              <div class="bar" style="margin-top:7px"><i style="width:62%"></i></div>
+            </div>
+            <div style="border:1px solid #EFEBE3;border-radius:14px;padding:11px 13px;margin-bottom:9px">
+              <div class="flex between"><div><b style="font-size:15px">ten / tin</b> <span style="font-size:10px;color:var(--ink-3)">拉丁 · 握持</span></div><span style="font-size:10px;color:var(--brand)">24 词 ›</span></div>
+              <div style="font-size:10.5px;color:#6D7579;margin-top:4px">contain · maintain · tenant · retention</div>
+              <div class="bar" style="margin-top:7px"><i style="width:40%"></i></div>
+            </div>
+            <div style="border:1px solid #EFEBE3;border-radius:14px;padding:11px 13px;margin-bottom:9px">
+              <div class="flex between"><div><b style="font-size:15px">port</b> <span style="font-size:10px;color:var(--ink-3)">拉丁 · 搬运</span></div><span style="font-size:10px;color:var(--brand)">28 词 ›</span></div>
+              <div style="font-size:10.5px;color:#6D7579;margin-top:4px">import · export · transport · portable</div>
+              <div class="bar" style="margin-top:7px"><i style="width:75%"></i></div>
+            </div>
+            <div style="border:1px solid #EFEBE3;border-radius:14px;padding:11px 13px;margin-bottom:9px">
+              <div class="flex between"><div><b style="font-size:15px">dict</b> <span style="font-size:10px;color:var(--ink-3)">拉丁 · 说</span></div><span style="font-size:10px;color:var(--brand)">19 词 ›</span></div>
+              <div style="font-size:10.5px;color:#6D7579;margin-top:4px">predict · dictate · dictionary · contradict</div>
+              <div class="bar" style="margin-top:7px"><i style="width:18%"></i></div>
+            </div>
+            <div style="border:1px solid #EFEBE3;border-radius:14px;padding:11px 13px">
+              <div class="flex between"><div><b style="font-size:15px">cred</b> <span style="font-size:10px;color:var(--ink-3)">拉丁 · 相信</span></div><span style="font-size:10px;color:var(--brand)">15 词 ›</span></div>
+              <div style="font-size:10.5px;color:#6D7579;margin-top:4px">credit · credible · incredible · credential</div>
+            </div>
+          </div>
+        </div>
+        <div class="cap"><b><em>06</em>词根词缀列表</b>按词族规模排序，进度条表示该家族已掌握比例，点进去是放射图谱。</div>
+      </div>
+
+      <!-- 7 词根详情 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 6px">
+              <span style="font-size:15px;color:#6D7579">‹</span>
+              <span style="font-size:12px;font-weight:600">词根 spect</span>
+              <span style="font-size:12px;color:var(--ink-3)">☆</span>
+            </div>
+            <svg width="270" height="250" viewBox="0 0 270 250" style="display:block;margin:0 auto">
+              <line x1="135" y1="125" x2="135" y2="48" stroke="#DCD6C9" stroke-width="1"/>
+              <line x1="135" y1="125" x2="213" y2="99" stroke="#DCD6C9" stroke-width="1"/>
+              <line x1="135" y1="125" x2="184" y2="192" stroke="#DCD6C9" stroke-width="1"/>
+              <line x1="135" y1="125" x2="86" y2="192" stroke="#DCD6C9" stroke-width="1"/>
+              <line x1="135" y1="125" x2="57" y2="99" stroke="#DCD6C9" stroke-width="1"/>
+              <circle cx="135" cy="125" r="36" fill="#1F6F5C"/>
+              <text x="135" y="120" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">spect</text>
+              <text x="135" y="137" text-anchor="middle" fill="#D6E8E2" font-size="10">看 · 拉丁</text>
+              <g font-size="10.5" fill="#17191A" text-anchor="middle">
+                <circle cx="135" cy="40" r="26" fill="#E9F2EF" stroke="#CFE3DD"/><text x="135" y="38">inspect</text><text x="135" y="50" font-size="9" fill="#5B6467">检查</text>
+                <circle cx="222" cy="95" r="26" fill="#E9F2EF" stroke="#CFE3DD"/><text x="222" y="93">respect</text><text x="222" y="105" font-size="9" fill="#5B6467">尊重</text>
+                <circle cx="190" cy="196" r="26" fill="#E9F2EF" stroke="#CFE3DD"/><text x="190" y="194">prospect</text><text x="190" y="206" font-size="9" fill="#5B6467">前景</text>
+                <circle cx="80" cy="196" r="26" fill="#E9F2EF" stroke="#CFE3DD"/><text x="80" y="194">spectator</text><text x="80" y="206" font-size="9" fill="#5B6467">观众</text>
+                <circle cx="48" cy="95" r="26" fill="#E9F2EF" stroke="#CFE3DD"/><text x="48" y="93" font-size="9">spectacle</text><text x="48" y="105" font-size="9" fill="#5B6467">景象</text>
+              </g>
+            </svg>
+            <div style="background:#FAF8F3;border-radius:12px;padding:11px 13px;margin-top:6px">
+              <div style="font-size:10px;color:var(--brand);letter-spacing:.06em;margin-bottom:4px">词源与记忆锚点</div>
+              <div style="font-size:11px;line-height:1.75;color:#2A2E30">拉丁语 <i>specere</i>（看）。想象你戴上眼镜：<b>in-</b>（向内）看 → 检查；<b>re-</b>（再次）看 → 尊重；<b>pro-</b>（向前）看 → 前景。</div>
+            </div>
+            <div class="flex" style="gap:6px;margin-top:10px;flex-wrap:wrap">
+              <span class="pill">inspect 检查</span><span class="pill">respect 尊重</span><span class="pill a">prospect 前景</span>
+            </div>
+          </div>
+        </div>
+        <div class="cap"><b><em>07</em>词根详情</b>放射状词族图谱 + 一句话记忆锚点，把一串同根词压缩成一个画面。</div>
+      </div>
+
+      <!-- 8 场景词库 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 10px">
+              <span class="p-title">场景词表</span><span style="font-size:12px;color:var(--ink-3)">12 个场景</span>
+            </div>
+            <div class="scroll-x" style="margin-bottom:12px">
+              <span class="chip on">全部</span><span class="chip">职场</span><span class="chip">生活</span><span class="chip">出行</span><span class="chip">学习</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+              <div style="border:1px solid #EFEBE3;border-radius:13px;padding:11px 12px">
+                <div style="width:24px;height:24px;border-radius:7px;background:var(--brand-50);margin-bottom:8px"></div>
+                <b style="font-size:12px">职场会议</b>
+                <div style="font-size:9.5px;color:var(--ink-3);margin:2px 0 6px">86 词 · 已学 26</div>
+                <div class="bar"><i style="width:30%"></i></div>
+              </div>
+              <div style="border:1px solid #EFEBE3;border-radius:13px;padding:11px 12px">
+                <div style="width:24px;height:24px;border-radius:7px;background:#F3EEE3;margin-bottom:8px"></div>
+                <b style="font-size:12px">邮件往来</b>
+                <div style="font-size:9.5px;color:var(--ink-3);margin:2px 0 6px">64 词 · 已学 18</div>
+                <div class="bar"><i style="width:28%;background:var(--amber)"></i></div>
+              </div>
+              <div style="border:1px solid #EFEBE3;border-radius:13px;padding:11px 12px">
+                <div style="width:24px;height:24px;border-radius:7px;background:var(--brand-50);margin-bottom:8px"></div>
+                <b style="font-size:12px">商务谈判</b>
+                <div style="font-size:9.5px;color:var(--ink-3);margin:2px 0 6px">48 词 · 已学 5</div>
+                <div class="bar"><i style="width:10%"></i></div>
+              </div>
+              <div style="border:1px solid #EFEBE3;border-radius:13px;padding:11px 12px">
+                <div style="width:24px;height:24px;border-radius:7px;background:#F3EEE3;margin-bottom:8px"></div>
+                <b style="font-size:12px">出差旅行</b>
+                <div style="font-size:9.5px;color:var(--ink-3);margin:2px 0 6px">72 词 · 已学 31</div>
+                <div class="bar"><i style="width:43%"></i></div>
+              </div>
+              <div style="border:1px solid #EFEBE3;border-radius:13px;padding:11px 12px">
+                <div style="width:24px;height:24px;border-radius:7px;background:var(--brand-50);margin-bottom:8px"></div>
+                <b style="font-size:12px">餐饮点单</b>
+                <div style="font-size:9.5px;color:var(--ink-3);margin:2px 0 6px">58 词 · 已学 0</div>
+                <div class="bar"><i style="width:4%"></i></div>
+              </div>
+              <div style="border:1px solid #EFEBE3;border-radius:13px;padding:11px 12px">
+                <div style="width:24px;height:24px;border-radius:7px;background:#F3EEE3;margin-bottom:8px"></div>
+                <b style="font-size:12px">就医问诊</b>
+                <div style="font-size:9.5px;color:var(--ink-3);margin:2px 0 6px">45 词 · 已学 7</div>
+                <div class="bar"><i style="width:16%"></i></div>
+              </div>
+              <div style="border:1px solid #EFEBE3;border-radius:13px;padding:11px 12px">
+                <div style="width:24px;height:24px;border-radius:7px;background:var(--brand-50);margin-bottom:8px"></div>
+                <b style="font-size:12px">租房居住</b>
+                <div style="font-size:9.5px;color:var(--ink-3);margin:2px 0 6px">40 词 · 已学 4</div>
+                <div class="bar"><i style="width:10%"></i></div>
+              </div>
+              <div style="border:1px solid #EFEBE3;border-radius:13px;padding:11px 12px">
+                <div style="width:24px;height:24px;border-radius:7px;background:#F3EEE3;margin-bottom:8px"></div>
+                <b style="font-size:12px">科技研发</b>
+                <div style="font-size:9.5px;color:var(--ink-3);margin:2px 0 6px">52 词 · 已学 22</div>
+                <div class="bar"><i style="width:42%"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div><i></i>今日</div><div><i></i>阅读</div><div class="on"><i></i>词汇</div><div><i></i>我的</div>
+          </div>
+        </div>
+        <div class="cap"><b><em>08</em>场景词表</b>按生活办公场景组织单词，卡片直接给出词量与学习进度，降低"从哪开始"的决策成本。</div>
+      </div>
+
+      <!-- 9 单词详情 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 10px">
+              <span style="font-size:15px;color:#6D7579">‹</span>
+              <span style="font-size:12px;color:var(--ink-3)">☆ 已收藏</span>
+            </div>
+            <b style="font-size:24px;letter-spacing:.01em">retention</b>
+            <div class="flex" style="gap:8px;margin:8px 0 10px">
+              <span class="spk">英 ▶</span><span class="spk" style="background:var(--amber-50);color:var(--amber)">美 ▶</span>
+              <span style="font-family:monospace;font-size:11px;color:var(--ink-3)">/rɪˈtenʃn/</span>
+            </div>
+            <div style="font-size:14px"><span style="color:var(--brand);font-weight:600">n.</span> 保留；记忆力；滞留</div>
+
+            <div style="background:#FAF8F3;border-radius:12px;padding:11px 13px;margin:12px 0">
+              <div style="font-size:10px;color:var(--brand);letter-spacing:.06em;margin-bottom:7px">词根拆解</div>
+              <div class="flex" style="gap:5px;flex-wrap:wrap;font-size:11.5px">
+                <span style="background:#fff;border:1px solid var(--brand-100);border-radius:6px;padding:3px 8px"><b>re-</b> 回</span>
+                <span style="background:#fff;border:1px solid var(--brand-100);border-radius:6px;padding:3px 8px"><b>ten</b> 握持</span>
+                <span style="background:#fff;border:1px solid var(--brand-100);border-radius:6px;padding:3px 8px"><b>-tion</b> 名词</span>
+              </div>
+              <div style="font-size:10.5px;color:var(--ink-2);margin-top:7px">握住不放 → 保留；memory retention 记忆保持</div>
+            </div>
+
+            <div class="sec-t">例句 <span>2</span></div>
+            <div style="font-size:11.5px;line-height:1.65">
+              <div class="flex between"><span>Sleep improves memory <b>retention</b>.</span><span class="spk" style="width:18px;height:18px;font-size:8px">▶</span></div>
+              <div style="font-size:10px;color:var(--ink-3);margin-bottom:8px">睡眠可以增强记忆的保持。</div>
+              <div class="flex between"><span>Water <b>retention</b> can be a sign of illness.</span><span class="spk" style="width:18px;height:18px;font-size:8px">▶</span></div>
+              <div style="font-size:10px;color:var(--ink-3)">水分滞留可能是疾病的信号。</div>
+            </div>
+
+            <div class="sec-t">常见搭配</div>
+            <div class="flex" style="gap:5px;flex-wrap:wrap">
+              <span class="pill">memory retention</span><span class="pill">retention rate</span><span class="pill">water retention</span>
+            </div>
+            <div class="sec-t">同根词 <span>ten / tin</span></div>
+            <div class="flex" style="gap:5px;flex-wrap:wrap">
+              <span class="pill a">contain 包含</span><span class="pill a">maintain 维持</span><span class="pill a">tenant 租户</span>
+            </div>
+
+            <div style="position:absolute;left:15px;right:15px;bottom:14px">
+              <div style="background:var(--brand);color:#fff;border-radius:12px;text-align:center;padding:11px;font-size:12px;font-weight:600">已在生词本 · 3 天后复习</div>
+            </div>
+          </div>
+        </div>
+        <div class="cap"><b><em>09</em>单词详情</b>词义、双口音、词根、例句、搭配、同根词一页收齐，底部状态给出下一步复习节点。</div>
+      </div>
+
+      <!-- 10 AI 生成文章 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 12px">
+              <span style="font-size:15px;color:#6D7579">‹</span>
+              <span style="font-size:12px;font-weight:600">AI 生成文章</span>
+              <span style="font-size:9.5px;color:var(--brand);background:var(--brand-50);padding:2px 7px;border-radius:6px">qwen-plus ▾</span>
+            </div>
+
+            <div style="background:#F7F5EF;border-radius:12px;padding:10px 12px;font-size:11px;color:#2A2E30;line-height:1.6">
+              写一篇关于远程办公如何改变团队协作的短文，带一点数据感。
+            </div>
+
+            <div class="sec-t" style="margin-top:12px">难度</div>
+            <div class="flex" style="gap:6px">
+              <span class="chip">A2</span><span class="chip on">B1</span><span class="chip">B2</span><span class="chip">C1</span>
+            </div>
+
+            <div class="sec-t">参数</div>
+            <div class="flex" style="gap:6px">
+              <span class="chip">300 词</span><span class="chip">社科</span><span class="chip">议论文</span>
+            </div>
+
+            <div class="flex between" style="margin-top:12px;background:#FAF8F3;border-radius:10px;padding:8px 10px">
+              <span>用上我的 6 个生词</span>
+              <span style="width:26px;height:15px;border-radius:8px;background:var(--brand);position:relative;display:block"><i style="position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff;display:block"></i></span>
+            </div>
+
+            <div style="margin-top:12px;background:var(--brand);color:#fff;border-radius:11px;text-align:center;padding:9px;font-size:12px;font-weight:600">开始生成</div>
+
+            <div class="sec-t">生成中 <span>流式输出</span></div>
+            <div style="border:1px solid #EFEBE3;border-radius:12px;padding:10px 12px;font-size:11px;line-height:1.85;color:#2A2E30">
+              <div style="font-weight:600;margin-bottom:2px">How Remote Work Rewired Teams</div>
+              Remote work did more than move meetings online. Studies of 3,000 teams show that
+              <span style="background:var(--brand-50);border-radius:3px;padding:0 2px">asynchronous</span> writing rose by 40%, while
+              <span style="background:var(--brand-50);border-radius:3px;padding:0 2px">context</span> became the new currency of trust<span style="display:inline-block;width:2px;height:11px;background:var(--brand);vertical-align:-1px"></span>
+            </div>
+          </div>
+        </div>
+        <div class="cap"><b><em>10</em>AI 生成文章</b>填主题、选级别、勾选带入生词，流式输出边生成边渲染；生成完本地反查词库标注超纲词。</div>
+      </div>
+
+      <!-- 11 模型配置 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 12px">
+              <span style="font-size:15px;color:#6D7579">‹</span>
+              <span style="font-size:12px;font-weight:600">AI 模型</span>
+              <span style="font-size:11px;color:var(--brand);font-weight:600">＋ 添加</span>
+            </div>
+
+            <div style="border:1.5px solid var(--brand);border-radius:14px;padding:12px 13px;margin-bottom:10px">
+              <div class="flex between">
+                <div class="flex" style="gap:6px"><b style="font-size:13px">通义千问</b><span class="tag g">默认</span></div>
+                <span style="font-size:10px;color:var(--brand)">已启用</span>
+              </div>
+              <div style="font-family:monospace;font-size:9.5px;color:var(--ink-3);margin:6px 0 2px">dashscope.aliyuncs.com/compatible-mode/v1</div>
+              <div style="font-family:monospace;font-size:9.5px;color:var(--ink-3)">model: qwen-plus　key: ••••••••3f2a</div>
+              <div class="flex between" style="margin-top:10px">
+                <span style="font-size:10px;color:var(--brand)">● 连接正常 · 426ms</span>
+                <span style="font-size:10px;color:var(--ink-3);border:1px solid #E6E2D8;border-radius:7px;padding:3px 9px">测试连接</span>
+              </div>
+            </div>
+
+            <div style="border:1px solid #EFEBE3;border-radius:14px;padding:12px 13px;margin-bottom:10px">
+              <div class="flex between">
+                <b style="font-size:13px">DeepSeek</b>
+                <span style="font-size:10px;color:var(--ink-3)">已启用</span>
+              </div>
+              <div style="font-family:monospace;font-size:9.5px;color:var(--ink-3);margin:6px 0 2px">api.deepseek.com/v1　model: deepseek-chat</div>
+              <div style="font-family:monospace;font-size:9.5px;color:var(--ink-3)">key: ••••••••b81c</div>
+              <div class="flex between" style="margin-top:10px">
+                <span style="font-size:10px;color:var(--ink-3)">○ 未测试</span>
+                <span style="font-size:10px;color:var(--ink-3);border:1px solid #E6E2D8;border-radius:7px;padding:3px 9px">测试连接</span>
+              </div>
+            </div>
+
+            <div style="border:1px dashed #D9D4C9;border-radius:14px;padding:12px;text-align:center;color:var(--ink-3);font-size:11px">＋ 添加模型（千问 / DeepSeek / OpenAI 兼容）</div>
+
+            <div style="margin-top:14px;background:#FAF8F3;border-radius:11px;padding:10px 12px;font-size:10px;color:var(--ink-2);line-height:1.75">
+              <b style="color:var(--brand)">安全说明</b><br>
+              API Key 加密存放于系统安全存储，不写入数据库、不进入日志；请求直连服务商，不经第三方中转。
+            </div>
+          </div>
+        </div>
+        <div class="cap"><b><em>11</em>模型配置</b>多模型并存、一键切换默认；Base URL / Key / 模型名 / 温度全可改，带"测试连接"与延迟反馈。<b>v1.6 起此页为运营后台的模型管理界面</b>，App 端只读展示默认模型、剩余额度与本月用量。</div>
+      </div>
+
+      <!-- 12 跟读评分 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 14px">
+              <span style="font-size:15px;color:#6D7579">‹</span>
+              <span style="font-size:12px;font-weight:600">跟读练习</span>
+              <span style="font-size:11px;color:var(--ink-3)">0.9x</span>
+            </div>
+
+            <div style="text-align:center;font-size:17px;line-height:1.7;letter-spacing:.01em">
+              Sleep improves memory <span>re·</span><span style="color:var(--brand);font-weight:600;border-bottom:2px solid var(--brand)">ten</span><span>·tion</span>.
+            </div>
+            <div style="text-align:center;font-size:10px;color:var(--ink-3);margin-top:4px">重音在第二音节 ten · 点词可单独听</div>
+
+            <div class="flex" style="align-items:center;justify-content:center;gap:3px;height:78px;margin:12px 0 4px">
+              <span style="width:3px;height:12px;border-radius:2px;background:#CFE3DD;display:block"></span>
+              <span style="width:3px;height:24px;border-radius:2px;background:#CFE3DD;display:block"></span>
+              <span style="width:3px;height:36px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:30px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:48px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:64px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:42px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:56px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:72px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:58px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:46px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:66px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:50px;border-radius:2px;background:var(--brand);display:block"></span>
+              <span style="width:3px;height:38px;border-radius:2px;background:#CFE3DD;display:block"></span>
+              <span style="width:3px;height:26px;border-radius:2px;background:#CFE3DD;display:block"></span>
+              <span style="width:3px;height:14px;border-radius:2px;background:#CFE3DD;display:block"></span>
+            </div>
+            <div style="text-align:center"><div style="width:52px;height:52px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center">按住说</div></div>
+
+            <div class="sec-t" style="margin-top:16px">本次评分</div>
+            <div class="flex" style="gap:12px;align-items:center">
+              <div style="width:64px;height:64px;border-radius:50%;border:5px solid var(--brand-50);border-top-color:var(--brand);border-right-color:var(--brand);display:flex;align-items:center;justify-content:center;flex-direction:column;flex:none">
+                <b style="font-size:19px;line-height:1.1">86</b><span style="font-size:8px;color:var(--ink-3)">综合</span>
+              </div>
+              <div style="flex:1;font-size:10.5px">
+                <div class="flex between"><span>准确度</span><b>90</b></div><div class="bar"><i style="width:90%"></i></div>
+                <div class="flex between" style="margin-top:7px"><span>流利度</span><b>82</b></div><div class="bar"><i style="width:82%;background:var(--amber)"></i></div>
+                <div class="flex between" style="margin-top:7px"><span>完整度</span><b>85</b></div><div class="bar"><i style="width:85%"></i></div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;font-size:11px">
+              <div class="flex between" style="padding:6px 0;border-bottom:1px solid #F3F0E9"><span>Sleep ✓</span><span style="color:var(--brand)">清晰</span></div>
+              <div class="flex between" style="padding:6px 0;border-bottom:1px solid #F3F0E9"><span>improves ✓</span><span style="color:var(--brand)">清晰</span></div>
+              <div class="flex between" style="padding:6px 0;border-bottom:1px solid #F3F0E9"><span>memory ✓</span><span style="color:var(--brand)">重音正确</span></div>
+              <div class="flex between" style="padding:6px 0"><span>re<span style="color:#B4442E">ˈten</span>tion ⚠</span><span style="color:#B4442E">重音偏后</span></div>
+            </div>
+
+            <div style="margin-top:8px;background:var(--amber-50);border-radius:10px;padding:8px 10px;font-size:10.5px;color:#8A5620;line-height:1.65">
+              建议：retention 重音落在 <b>ten</b>，re- 轻读，再试一次。
+            </div>
+          </div>
+        </div>
+        <div class="cap"><b><em>12</em>跟读评分</b>音节与重音可视化，录音后给出准确度 / 流利度 / 完整度与逐词诊断，直接指出哪个音节没读对；评分由阿里云智能语音交互 2.0 口语评测返回。</div>
+      </div>
+
+      <!-- 13 登录 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody" style="padding-top:34px">
+            <div style="width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600">慧</div>
+            <div style="font-size:21px;font-weight:600;margin:14px 0 4px">登录 / 注册</div>
+            <div style="font-size:10.5px;color:var(--ink-3);margin-bottom:16px">未注册的手机号验证后自动创建账号</div>
+
+            <div style="display:flex;gap:4px;background:#F3F1EA;border-radius:10px;padding:3px;font-size:11px;text-align:center;margin-bottom:14px">
+              <div style="flex:1;background:#fff;border-radius:8px;padding:6px;font-weight:600">验证码登录</div>
+              <div style="flex:1;padding:6px;color:var(--ink-3)">密码登录</div>
+            </div>
+
+            <div class="flex between" style="border:1px solid #E9E4D9;border-radius:11px;padding:11px 12px;margin-bottom:10px">
+              <span style="font-family:monospace;font-size:12px;color:#2A2E30">138 0013 8000</span>
+              <span style="font-size:10px;color:var(--ink-3)">+86 ▾</span>
+            </div>
+            <div class="flex between" style="border:1px solid #E9E4D9;border-radius:11px;padding:11px 12px;margin-bottom:16px">
+              <span style="font-family:monospace;font-size:12px;color:#B5AFA2">6 位验证码</span>
+              <span style="font-size:10px;color:var(--brand);font-weight:600">获取验证码</span>
+            </div>
+
+            <div style="background:var(--brand);color:#fff;border-radius:11px;text-align:center;padding:11px;font-size:12px;font-weight:600">登录 / 注册</div>
+
+            <div class="flex" style="gap:8px;margin:18px 0 12px">
+              <span style="flex:1;height:1px;background:#EDE9E0;display:block"></span>
+              <span style="font-size:10px;color:var(--ink-3)">其他登录方式</span>
+              <span style="flex:1;height:1px;background:#EDE9E0;display:block"></span>
+            </div>
+
+            <div style="border:1px solid #E9E4D9;border-radius:11px;text-align:center;padding:10px;font-size:11.5px;color:#2A2E30">华为账号一键登录</div>
+
+            <div style="text-align:center;margin-top:16px;font-size:10.5px;color:var(--ink-3)">忘记密码？<span style="color:var(--brand)">去找回</span></div>
+            <div style="text-align:center;margin-top:8px"><span style="font-size:10.5px;color:var(--brand);text-decoration:underline">先逛逛，暂不登录</span></div>
+
+            <div style="position:absolute;left:16px;right:16px;bottom:14px;text-align:center;font-size:9.5px;color:#A8A29A;line-height:1.6">登录即表示同意<br><span style="color:var(--brand)">《用户协议》</span>与<span style="color:var(--brand)">《隐私政策》</span></div>
+          </div>
+        </div>
+        <div class="cap"><b><em>13</em>登录 / 注册</b>验证码登录与密码登录可切换；未注册手机号自动建号；华为账号一键登录与游客入口并列，降低首次启动门槛。</div>
+      </div>
+
+      <!-- 14 找回密码 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 18px"><span style="font-size:15px;color:#6D7579">‹</span><span></span><span></span></div>
+            <div style="font-size:19px;font-weight:600;margin-bottom:4px">找回密码</div>
+            <div style="font-size:10.5px;color:var(--ink-3);margin-bottom:16px">校验手机号后重设密码</div>
+
+            <div class="flex" style="gap:4px;margin-bottom:18px">
+              <div style="flex:1;text-align:center"><div style="width:20px;height:20px;border-radius:50%;background:var(--brand-50);color:var(--brand);margin:0 auto 4px;font-size:10px;line-height:20px">1</div><span style="font-size:9px;color:var(--brand)">填手机号</span></div>
+              <span style="color:#DCD6C9;font-size:9px;padding-top:5px">—</span>
+              <div style="flex:1;text-align:center"><div style="width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;margin:0 auto 4px;font-size:10px;line-height:20px">2</div><span style="font-size:9px;color:var(--ink)">验证并重设</span></div>
+              <span style="color:#DCD6C9;font-size:9px;padding-top:5px">—</span>
+              <div style="flex:1;text-align:center"><div style="width:20px;height:20px;border-radius:50%;background:#F3F1EA;color:#B5AFA2;margin:0 auto 4px;font-size:10px;line-height:20px">3</div><span style="font-size:9px;color:#B5AFA2">完成</span></div>
+            </div>
+
+            <div class="flex between" style="border:1px solid #E9E4D9;border-radius:11px;padding:11px 12px;margin-bottom:10px">
+              <span style="font-family:monospace;font-size:12px">138 0013 8000</span>
+              <span style="font-size:10px;color:var(--brand)">已确认 ›</span>
+            </div>
+            <div class="flex between" style="border:1px solid #E9E4D9;border-radius:11px;padding:11px 12px;margin-bottom:12px">
+              <span style="font-family:monospace;font-size:13px;letter-spacing:3px">8246</span>
+              <span style="font-size:10px;color:var(--ink-3)">52s 后重发</span>
+            </div>
+
+            <div style="border:1px solid #E9E4D9;border-radius:11px;padding:9px 12px;margin-bottom:6px">
+              <div style="font-size:9px;color:var(--ink-3);margin-bottom:2px">新密码</div>
+              <div style="font-family:monospace;font-size:13px;letter-spacing:2px">●●●●●●●●</div>
+            </div>
+            <div class="flex" style="gap:4px;margin-bottom:12px;align-items:center">
+              <span style="flex:2;height:3px;border-radius:2px;background:var(--amber);display:block"></span>
+              <span style="flex:1;height:3px;border-radius:2px;background:#EDE9E0;display:block"></span>
+              <span style="flex:1;height:3px;border-radius:2px;background:#EDE9E0;display:block"></span>
+              <span style="font-size:9px;color:var(--amber);flex:none">强度：中</span>
+            </div>
+
+            <div style="border:1px solid #E9E4D9;border-radius:11px;padding:9px 12px;margin-bottom:12px">
+              <div style="font-size:9px;color:var(--ink-3);margin-bottom:2px">确认新密码</div>
+              <div style="font-family:monospace;font-size:13px;letter-spacing:2px">●●●●●●●●</div>
+            </div>
+
+            <div style="background:#FAF8F3;border-radius:10px;padding:9px 11px;font-size:10px;color:var(--ink-2);line-height:1.65;margin-bottom:14px">
+              重设成功后，其他设备上的登录会话将全部退出，需要重新登录。
+            </div>
+            <div style="background:var(--brand);color:#fff;border-radius:11px;text-align:center;padding:11px;font-size:12px;font-weight:600">重设密码并登录</div>
+          </div>
+        </div>
+        <div class="cap"><b><em>14</em>找回密码</b>三步进度条：确认手机号 → 验证码 + 新密码（带强度条）→ 完成；重设即全端下线。</div>
+      </div>
+
+      <!-- 15 学习报表 -->
+      <div class="pw">
+        <div class="phone">
+          <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 10px">
+              <span class="p-title" style="font-size:15px">学习报表</span>
+              <span style="font-size:11px;color:var(--ink-3)">分享</span>
+            </div>
+            <div style="display:flex;gap:4px;background:#F3F1EA;border-radius:10px;padding:3px;font-size:11px;text-align:center">
+              <div style="flex:1;padding:5px;color:var(--ink-3)">日</div>
+              <div style="flex:1;background:#fff;border-radius:8px;padding:5px;font-weight:600">周</div>
+              <div style="flex:1;padding:5px;color:var(--ink-3)">月</div>
+              <div style="flex:1;padding:5px;color:var(--ink-3)">年</div>
+            </div>
+            <div class="flex between" style="margin:12px 2px 10px">
+              <span style="font-size:11px;color:var(--ink-3)">‹</span>
+              <span style="font-size:11.5px;font-weight:600">12.14 – 12.20 · 第 51 周</span>
+              <span style="font-size:11px;color:var(--ink-3)">›</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div style="background:#FAF8F3;border-radius:12px;padding:9px 11px"><div style="font-size:9px;color:var(--ink-3)">新学词</div><div style="font-size:18px;font-weight:600;line-height:1.4">42</div></div>
+              <div style="background:#FAF8F3;border-radius:12px;padding:9px 11px"><div style="font-size:9px;color:var(--ink-3)">复习次数</div><div style="font-size:18px;font-weight:600;line-height:1.4">156</div></div>
+              <div style="background:#FAF8F3;border-radius:12px;padding:9px 11px"><div style="font-size:9px;color:var(--ink-3)">正确率</div><div style="font-size:18px;font-weight:600;line-height:1.4">88<span style="font-size:11px">%</span></div></div>
+              <div style="background:#FAF8F3;border-radius:12px;padding:9px 11px"><div style="font-size:9px;color:var(--ink-3)">学习时长</div><div style="font-size:18px;font-weight:600;line-height:1.4">74<span style="font-size:11px"> 分钟</span></div></div>
+            </div>
+
+            <div class="sec-t">每日复习 <span>打卡 6 / 7 天</span></div>
+            <div style="border:1px solid #EFEBE3;border-radius:12px;padding:10px 10px 6px">
+              <div class="flex" style="align-items:flex-end;gap:7px;height:74px">
+                <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+                  <span style="display:block;width:100%;height:38px;border-radius:4px 4px 0 0;background:var(--brand-50)"></span><span style="font-size:8px;color:var(--ink-3);margin-top:3px">一</span>
+                </div>
+                <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+                  <span style="display:block;width:100%;height:54px;border-radius:4px 4px 0 0;background:var(--brand)"></span><span style="font-size:8px;color:var(--ink-3);margin-top:3px">二</span>
+                </div>
+                <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+                  <span style="display:block;width:100%;height:26px;border-radius:4px 4px 0 0;background:var(--brand-50)"></span><span style="font-size:8px;color:var(--ink-3);margin-top:3px">三</span>
+                </div>
+                <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+                  <span style="display:block;width:100%;height:62px;border-radius:4px 4px 0 0;background:var(--brand)"></span><span style="font-size:8px;color:var(--ink-3);margin-top:3px">四</span>
+                </div>
+                <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+                  <span style="display:block;width:100%;height:44px;border-radius:4px 4px 0 0;background:var(--brand-50)"></span><span style="font-size:8px;color:var(--ink-3);margin-top:3px">五</span>
+                </div>
+                <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+                  <span style="display:block;width:100%;height:68px;border-radius:4px 4px 0 0;background:var(--brand)"></span><span style="font-size:8px;color:var(--ink-3);margin-top:3px">六</span>
+                </div>
+                <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+                  <span style="display:block;width:100%;height:8px;border-radius:4px 4px 0 0;background:#EDEAE2"></span><span style="font-size:8px;color:var(--ink-3);margin-top:3px">日</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sec-t">本周词根 TOP</div>
+            <div style="font-size:11px">
+              <div class="flex between"><span><b>spect</b> 看</span><span style="color:var(--ink-3)">12 词</span></div>
+              <div class="bar" style="margin:3px 0 7px"><i style="width:70%"></i></div>
+              <div class="flex between"><span><b>ten</b> 握持</span><span style="color:var(--ink-3)">9 词</span></div>
+              <div class="bar" style="margin:3px 0 0"><i style="width:52%;background:var(--amber)"></i></div>
+            </div>
+
+            <div style="margin-top:12px;background:var(--brand-50);border-radius:11px;padding:9px 11px;font-size:10.5px;color:var(--brand-dark);line-height:1.65">
+              下周建议：18 个词到期，其中 6 个属 spect 家族，先复习词根再刷词效率更高。
+            </div>
+          </div>
+        </div>
+        <div class="cap"><b><em>15</em>学习报表</b>日 / 周 / 月 / 年四档切换；概览四宫格 + 7 日柱状图 + 词根 TOP + 下周建议，数据同时来自本地聚合与云端报表。</div>
+      </div>
+
+      <!-- 16 年度报告 -->
+      <div class="pw">
+        <div class="phone" style="background:#14483C">
+          <div class="sbar" style="color:#9FBCB4"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="pbody">
+            <div class="flex between" style="padding:4px 0 14px">
+              <span style="font-size:15px;color:#9FBCB4">‹</span>
+              <span style="font-size:11px;color:#9FBCB4">2026 年度报告</span>
+              <span style="font-size:11px;color:#9FBCB4">↗</span>
+            </div>
+            <div style="font-size:9.5px;color:#9FBCB4;letter-spacing:.12em">2026 · HUI ENGLISH</div>
+            <div style="font-size:21px;color:#fff;font-weight:600;line-height:1.5;margin:8px 0 4px">这一年，<br>你读了 38 万字英文。</div>
+            <div style="font-size:10.5px;color:#9FBCB4;margin-bottom:16px">超过 92% 的用户</div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div style="background:rgba(255,255,255,.09);border-radius:12px;padding:9px 11px"><div style="font-size:9px;color:#9FBCB4">累计打卡</div><div style="font-size:17px;color:#fff;font-weight:600;line-height:1.45">186 天</div></div>
+              <div style="background:rgba(255,255,255,.09);border-radius:12px;padding:9px 11px"><div style="font-size:9px;color:#9FBCB4">掌握单词</div><div style="font-size:17px;color:#fff;font-weight:600;line-height:1.45">3,240</div></div>
+              <div style="background:rgba(255,255,255,.09);border-radius:12px;padding:9px 11px"><div style="font-size:9px;color:#9FBCB4">学习时长</div><div style="font-size:17px;color:#fff;font-weight:600;line-height:1.45">86 小时</div></div>
+              <div style="background:rgba(255,255,255,.09);border-radius:12px;padding:9px 11px"><div style="font-size:9px;color:#9FBCB4">最长连续</div><div style="font-size:17px;color:#fff;font-weight:600;line-height:1.45">41 天</div></div>
+            </div>
+
+            <div style="margin-top:16px;font-size:9.5px;color:#9FBCB4;letter-spacing:.1em">年度词根</div>
+            <div class="flex" style="gap:6px;flex-wrap:wrap;margin-top:7px">
+              <span style="font-size:11px;color:#fff;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 11px"><b>spect</b> 看</span>
+              <span style="font-size:11px;color:#fff;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 11px"><b>ten</b> 握持</span>
+              <span style="font-size:11px;color:#fff;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 11px"><b>port</b> 搬运</span>
+              <span style="font-size:11px;color:#fff;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 11px"><b>dict</b> 说</span>
+            </div>
+
+            <div style="margin-top:16px;background:rgba(255,255,255,.09);border-radius:12px;padding:11px 12px">
+              <div style="font-size:9.5px;color:#9FBCB4">词汇量估算</div>
+              <div style="font-size:15px;color:#fff;font-weight:600;margin:2px 0">约 6,800 词 · CEFR B2</div>
+              <div style="font-size:9.5px;color:#9FBCB4">比去年多了 1,900 词</div>
+            </div>
+
+            <div style="margin-top:16px;background:#fff;color:#14483C;border-radius:11px;text-align:center;padding:11px;font-size:12px;font-weight:600">生成分享长图</div>
+            <div style="text-align:center;margin-top:10px;font-size:9.5px;color:#7FA39A">长图在本地绘制，不会上传图片</div>
+          </div>
+        </div>
+        <div class="cap"><b><em>16</em>年度报告</b>深色封面 + 四宫格总览 + 年度词根 + 词汇量估算，一键生成本地分享长图。</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 05a -->
+  <section id="s5a">
+    <h2><span class="num">05</span>发音引擎：怎么让发音更真实</h2>
+    <p class="lead">系统 TTS 只能解决"有没有声音"，离"像人读"还差几层。慧英语把发音做成一条可降级、可缓存的音源管线：<b>真人录音优先，云端神经语音其次，系统 TTS 兜底</b>，任何一级不可用都不影响使用。跟读评分与在线合成由已开通的<b>阿里云智能语音交互 2.0（NLS）</b>承担，凭证在配置页维护。</p>
+
+    <h3>5.1 四级音源分级</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:64px">级别</th><th style="width:140px">音源</th><th>真实度与适用场景</th><th style="width:190px">触发条件</th><th style="width:100px">延迟</th></tr></thead>
+      <tbody>
+        <tr><td><b>P0</b></td><td>真人录音包</td><td>★★★★★ 单词与场景例句，专业播音员英音 / 美音各一版</td><td>高频 Top 3000 词已下载</td><td>&lt; 50 ms</td></tr>
+        <tr><td><b>P1</b></td><td>本地播放缓存</td><td>★★★★★ 与上次播放完全一致，零重复请求</td><td>同文本 + 同音色命中缓存</td><td>&lt; 30 ms</td></tr>
+        <tr><td><b>P2</b></td><td>云端神经 TTS</td><td>★★★★ 整句合成，有韵律、连读与语调；返回逐词时间戳（阿里云 NLS 2.0 语音合成为默认提供方）</td><td>在线且已配置云端语音凭证</td><td>200–600 ms</td></tr>
+        <tr><td><b>P3</b></td><td>系统 TTS</td><td>★★★ 离线可用，机械感较强</td><td>离线 / 前三级失败</td><td>&lt; 100 ms</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><div class="k">P0 录音包</div><h4>首装 500 词，其余按包下载</h4><p>高频词按 500 词一包（约 6–8MB），场景常用句单独一包；m4a 44.1kHz 单声道，短音频用 SoundPool 播放。</p></div>
+      <div class="card"><div class="k">P1 缓存</div><h4>key = md5(text + voice + engine)</h4><p>落在沙箱 <code>files/tts/</code>，LRU 淘汰，上限 200MB；离线时已缓存过的内容照样有真人级发音。</p></div>
+      <div class="card"><div class="k">P2 云端 TTS</div><h4>和 AI 模型一样可配置</h4><p>默认走阿里云智能语音交互 2.0 语音合成（与口语评测共用同一项目凭证），可切换百炼 CosyVoice（qwen-tts）、腾讯云 TTS、Azure Neural（en-GB-SoniaNeural / en-US-AriaNeural），统一走 TtsProvider 接口。</p></div>
+      <div class="card"><div class="k">P3 系统 TTS</div><h4>Core Speech Kit 兜底</h4><p>完全离线、无额度限制，作为最后一道保险；界面不提示"降级"，只在设置页标注当前使用的音源。</p></div>
+    </div>
+
+    <h3>5.2 真实感的六个做法</h3>
+    <div class="grid2">
+      <div class="card"><h4>1. 整句合成，绝不逐词拼接</h4><p>逐词拼出来没有连读、弱读和语调，是最"机器"的做法。单词查词走 P0 真人录音，例句一律整句合成。</p></div>
+      <div class="card"><h4>2. 音节与重音可视化</h4><p>词库存 <code>syllables</code>（re·ten·tion）与 <code>stress_position</code> 位置，界面把重读音节加粗上色，听和看对得上。</p></div>
+      <div class="card"><h4>3. 逐词时间戳高亮</h4><p>云端 TTS 返回 word boundary，播放时逐词高亮，像卡拉 OK 一样对齐，跟读时知道每个词什么时候起。</p></div>
+      <div class="card"><h4>4. SSML 精细控制</h4><p>用 <code>&lt;prosody rate&gt;</code>、<code>&lt;break&gt;</code>、<code>&lt;emphasis&gt;</code> 控制语速、停顿与重读；例句在从句处插入 250ms 停顿。</p></div>
+      <div class="card"><h4>5. 变速不变调</h4><p>0.75x–1.25x 五档，走 AVPlayer 的 speed 或 TTS speed 参数，慢速时音高不变、不失真。</p></div>
+      <div class="card"><h4>6. 跟读评测闭环</h4><p>录音 → 阿里云 NLS 2.0 口语评测（准确度 / 流利度 / 完整度 + 音素级诊断）→ 综合分落库，错音标红并可回放原音对比。</p></div>
+    </div>
+
+    <h3>5.3 发声管线</h3>
+    <div class="flow">
+      <div class="st"><div class="n">1</div><b>请求</b><span>文本 + 口音<br>+ 语速</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">2</div><b>查缓存</b><span>命中即播<br>P1</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">3</div><b>选源</b><span>P0 → P2<br>→ P3</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">4</div><b>播放</b><span>同步高亮<br>边界回调</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">5</div><b>回写</b><span>落盘 + LRU<br>更新索引</span></div>
+    </div>
+
+    <h3>5.4 统一接口与降级实现</h3>
+    <pre class="code"><span class="c">// core/src/main/ets/speech/Pronouncer.ets</span>
+export interface SpeakOpt {
+  text: string;
+  accent: 'en-GB' | 'en-US';
+  speed?: number;
+  onBoundary?: (index: number) =&gt; void;   <span class="c">// 逐词高亮回调</span>
+}
+
+export class Pronouncer {
+  async speak(opt: SpeakOpt): Promise&lt;void&gt; {
+    const key = cacheKey(opt.text, opt.accent, opt.speed);
+
+    if (await this.cache.exists(key)) {                 <span class="c">// P1 命中缓存</span>
+      return this.playLocal(await this.cache.path(key), opt);
+    }
+    if (await this.recording.has(opt.text, opt.accent)) { <span class="c">// P0 真人录音</span>
+      return this.playLocal(await this.recording.path(opt.text, opt.accent), opt);
+    }
+    if (this.cloud.ready) {                             <span class="c">// P2 云端神经 TTS</span>
+      try {
+        const file = await this.cloud.speak(opt);
+        await this.cache.put(key, file);
+        return this.playLocal(file, opt);
+      } catch (e) {
+        Logger.w('cloud tts failed, fallback to system');
+      }
+    }
+    return this.systemTts.speak(opt);                   <span class="c">// P3 系统兜底</span>
+  }
+}</pre>
+
+    <h3>5.5 跟读评分：阿里云智能语音交互 2.0 口语评测</h3>
+    <div class="quote"><b>综合分 = 0.5 × 准确度 + 0.3 × 流利度 + 0.2 × 完整度</b><br>三项分值与单词 / 音素级诊断由阿里云口语评测接口返回（对应 accuracy_score / fluency_score / completeness_score），客户端不再自算音素编辑距离；综合分本地合成后落 <code>hx_speech_score</code>。</div>
+    <div class="flow">
+      <div class="st"><div class="n">1</div><b>录音</b><span>16kHz · 16bit<br>单声道 PCM / WAV</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">2</div><b>取凭证</b><span>AppKey +<br>AccessToken</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">3</div><b>调用评测</b><span>NLS 2.0 口语评测<br>RESTful 接口</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">4</div><b>解析诊断</b><span>三项得分 +<br>逐词音素</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">5</div><b>落库展示</b><span>hx_speech_score<br>错音标红</span></div>
+    </div>
+
+    <h3>5.6 AccessToken 配置与刷新</h3>
+    <p class="lead">已开通阿里云智能语音交互 2.0（口语评测项目已创建）。凭证在「我的 → 语音与发音 → 阿里云语音配置」页面填写，与模型配置一致，支持"测试连接"。</p>
+    <table class="tbl">
+      <thead><tr><th style="width:150px">配置项</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>AppKey</td><td>智能语音交互控制台对应项目的 AppKey（口语评测与语音合成共用同一项目）</td></tr>
+        <tr><td>AccessToken</td><td>控制台「获取临时 Token」得到的 AccessToken，<b>有效期 24 小时</b>；也可直接粘贴服务端下发的 Token</td></tr>
+        <tr><td>AccessKeyId / AccessKeySecret</td><td><b>选填</b>：填写后由 CreateToken 自动换取并缓存 Token（存 Asset Store Kit，不进日志、不写 preferences）；不填则只用手填的 AccessToken</td></tr>
+        <tr><td>Token 刷新</td><td>记录 <code>expireAt</code>（CreateToken 返回的 ExpireTime）；剩余不足 1 小时自动换取新的；换取失败提示去配置页更新</td></tr>
+        <tr><td>服务区域</td><td>默认华东 2（上海）网关，可切北京 / 深圳</td></tr>
+        <tr><td>测试连接</td><td>用内置 1 秒样例音发起一次评测，返回 ok、耗时与原始分数三项</td></tr>
+      </tbody>
+    </table>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h4>正式版由服务端发 Token</h4><p>官方要求发布前改为从服务端获取凭证并处理过期。上线版本由服务端持有 AK/SK，提供 <code>POST /api/v1/speech/token</code> 下发临时 Token（Redis 缓存，提前 1 小时刷新）；配置页手填 AccessToken 保留为联调与个人自用的覆盖入口。</p></div>
+      <div class="card"><h4>Token 失效时的表现</h4><p>评测返回鉴权错误即清空缓存 Token 并提示更新；跟读评分入口置灰，朗读示范音不受影响，不弹错误框打断阅读。</p></div>
+      <div class="card"><h4>评分落库</h4><p>每次评测写一条 <code>hx_speech_score</code>（vocab_id · accuracy_score · fluency_score · completeness_score · overall_score · audio_path · created_at），驱动"跟读进步曲线"。</p></div>
+      <div class="card"><h4>降级顺序</h4><p>NLS 不可用（无 Token / 无网 / 额度用尽）→ 本次不评分，仅回放原音与示范音对比；文字解析仍可看。</p></div>
+    </div>
+  </section>
+
+  <!-- 06a -->
+  <section id="s6a">
+    <h2><span class="num">06</span>AI 集成：服务端模型配置与用户额度</h2>
+    <p class="lead">AI 在慧英语里补上"内容供给"这一环：文章从哪来、讲解谁来做、生词怎么串成篇。v1.6 起模型接入<b>全部上收到服务端</b>：运营后台统一配置模型与 Key，App 端不接触任何模型密钥；每个用户按<b>套餐额度</b>使用，由服务端校验与扣减，超限即拒。通义千问、DeepSeek 以及任何 OpenAI 兼容接口都可由后台接入。</p>
+
+    <h3>6.1 AI 能力地图</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:130px">能力</th><th style="width:170px">入口</th><th>输出</th><th style="width:80px">温度</th></tr></thead>
+      <tbody>
+        <tr><td><b>AI 生成文章</b></td><td>阅读页「＋」</td><td>标题 + 分段正文 + 3 道理解题，可保存为文章</td><td>0.8</td></tr>
+        <tr><td>文章改写调级</td><td>阅读器菜单</td><td>按目标 CEFR 重写全文，保留原意</td><td>0.5</td></tr>
+        <tr><td>单词 AI 讲解</td><td>单词详情</td><td>记忆法、用法陷阱、易混词辨析</td><td>0.4</td></tr>
+        <tr><td>串词短文</td><td>生词本</td><td>用 10 个生词编一段有逻辑的话</td><td>0.9</td></tr>
+        <tr><td>场景对话</td><td>场景词表</td><td>对话脚本 + 角色扮演练习</td><td>0.8</td></tr>
+        <tr><td>词根故事</td><td>词根详情</td><td>200 字记忆故事</td><td>0.7</td></tr>
+        <tr><td>每日一句</td><td>今日页</td><td>一句地道表达 + 用法说明</td><td>0.9</td></tr>
+      </tbody>
+    </table>
+
+    <h3>6.2 统一 AI 网关（服务端 + 客户端轻量 SDK）</h3>
+    <div class="layer" style="margin-top:0">
+      <div class="lh">调用栈</div>
+      <div class="blocks">
+        <span class="blk b">App：AiService（文章 / 讲解 / 对话 / 批改）→ AiClient.ets</span>
+        <span class="blk a">HTTPS + JWT + SSE：POST /api/v1/ai/stream（<code>scene</code> 区分场景）</span>
+        <span class="blk b">服务端 AiController：鉴权 → 额度校验 → 场景路由 → 结果回写</span>
+        <span class="blk b">AiGateway（Spring AI Alibaba）：ChatClient 封装 · 超时重试 · 敏感词过滤</span>
+        <span class="blk a">QwenAdapter（DashScope）· DeepSeekAdapter · OpenAiCompatAdapter</span>
+        <span class="blk">MockAdapter · 离线演示与测试</span>
+      </div>
+    </div>
+    <pre class="code"><span class="c">// 服务端：huienglish-infrastructure/ai/AiProvider.java</span>
+public interface AiProvider {
+    String providerType();                          <span class="c">// qwen | deepseek | compat</span>
+    AiResponse chat(AiRequest req);                 <span class="c">// 非流式：单词讲解 / 每日一句</span>
+    Flux&lt;String&gt; chatStream(AiRequest req);         <span class="c">// SSE 流式：文章 / 改写 / 串词</span>
+    AiTestResult test();                            <span class="c">// 运营后台"测试连接"</span>
+}
+
+<span class="c">// 服务端：huienglish-api/ai/AiController.java</span>
+@PostMapping(value = "/api/v1/ai/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+public Flux&lt;ServerSentEvent&lt;String&gt;&gt; stream(@Valid @RequestBody AiStreamRequest req,
+                                         @AuthUser LoginUser user) {
+    quotaService.checkAndConsume(user.getId(), req.getScene());   <span class="c">// 不足直接 429 / 40021</span>
+    return aiRouter.route(req.getScene())
+            .chatStream(req.toAiRequest())
+            .doOnComplete(() -&gt; aiUsageService.record(user.getId(), req));
+}
+
+<span class="c">// App：core/src/main/ets/ai/AiClient.ets —— 只持用户 JWT，不持模型 Key</span>
+export class AiClient {
+  constructor(private baseUrl: string, private tokenStore: TokenStore) {}
+
+  async stream(scene: string, input: Record&lt;string, string&gt;,
+               onDelta: (t: string) =&gt; void): Promise&lt;void&gt; {
+    const token = await this.tokenStore.getAccessToken();
+    const req = http.createHttp();
+    req.on('dataReceive', (chunk: ArrayBuffer) =&gt; { <span class="c">/* 解析 SSE "data:" 行并回调 onDelta */</span> });
+    await req.request(`${this.baseUrl}/api/v1/ai/stream`, {
+      method: http.RequestMethod.POST,
+      header: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      extraData: JSON.stringify({ scene, input }),
+      readTimeout: 120000
+    });
+    req.destroy();
+  }
+}</pre>
+
+    <h3>6.3 模型配置中心（服务端 · 运营后台）</h3>
+    <p class="lead" style="margin-bottom:14px">入口：管理后台 → AI 配置 → 模型管理。可配置多个模型实例，随时切换默认模型；每个实例独立配置、独立测试。App 端不展示 Key、不直连服务商，仅在「AI 余额」页只读展示默认模型与剩余额度。</p>
+    <table class="tbl">
+      <thead><tr><th style="width:130px">配置项</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>服务商预设</td><td>通义千问 / DeepSeek / OpenAI 兼容 / 自定义</td></tr>
+        <tr><td>Base URL</td><td>选服务商自动填充，可手动修改。千问：<code>https://dashscope.aliyuncs.com/compatible-mode/v1</code>；DeepSeek：<code>https://api.deepseek.com/v1</code></td></tr>
+        <tr><td>API Key</td><td>仅运营后台可写；<b>服务端加密存储</b>（AES-256-GCM，主密钥放 KMS / 环境变量），库里只存密文 <code>key_cipher</code>，任何接口只返回掩码 <code>sk-****9f2a</code></td></tr>
+        <tr><td>模型名称</td><td>预设下拉 + 支持自填：<code>qwen-plus</code> / <code>qwen-max</code> / <code>qwen-turbo</code> / <code>deepseek-chat</code> / <code>deepseek-reasoner</code></td></tr>
+        <tr><td>温度 / 最大输出</td><td>温度 0–2（默认 0.7）；最大输出默认 1200 tokens，可按场景覆写</td></tr>
+        <tr><td>超时与重试</td><td>默认 30s（流式 120s）；超时或上游 429 指数退避重试 2 次，失败自动切备用模型</td></tr>
+        <tr><td>状态与默认</td><td><code>is_enabled</code> 上下线；同一时间只有一个 <code>is_default</code> 默认模型</td></tr>
+        <tr><td>测试连接</td><td>服务端发起一次最小请求，返回延迟与模型回显，结果记 <code>last_test_at</code> / <code>is_last_test_ok</code></td></tr>
+      </tbody>
+    </table>
+    <p class="lead" style="margin-top:12px"><b>场景路由</b>：文章生成 / 改写走默认主力模型；单词讲解、每日一句等短文本可指定低成本模型；主模型不可用时按 <code>is_default</code> → 其他启用模型的顺序降级，全部不可用则回退本地文章库。</p>
+
+    <h3>6.4 用户额度与成本控制</h3>
+    <p class="lead" style="margin-bottom:14px">额度由服务端统一裁定：套餐决定默认额度（<code>hx_quota_plan</code>），用户可单独覆写（<code>hx_user_quota</code>）；每次调用先校验再执行，超限不发起上游请求。</p>
+    <table class="tbl">
+      <thead><tr><th style="width:120px">套餐</th><th>每日 AI 文章</th><th>每月 AI tokens</th><th>每日语音评测</th><th>单次最大输出</th></tr></thead>
+      <tbody>
+        <tr><td>免费版 free</td><td>2 篇</td><td>30 万</td><td>10 次</td><td>1200 tokens</td></tr>
+        <tr><td>会员版 plus</td><td>20 篇</td><td>300 万</td><td>100 次</td><td>2400 tokens</td></tr>
+        <tr><td>自定义</td><td colspan="4">运营后台按用户单独设定，便于内测、活动与客服补偿；数值为示例，以后台配置为准</td></tr>
+      </tbody>
+    </table>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h4>扣减机制</h4><p>Redis Lua 原子扣减日计数（<code>quota:article:{userId}:{date}</code>）与月计数（<code>quota:tokens:{userId}:{month}</code>），成功后流水落 <code>hx_ai_usage</code>；Redis 丢失时以流水表按天重算回填。</p></div>
+      <div class="card"><h4>超限响应</h4><p>返回 <code>code=40021</code>（今日 AI 文章次数已用完）或 <code>40022</code>（本月额度已用完），附 <code>resetAt</code> 与升级提示；流式接口在开始前校验，避免生成一半中断。</p></div>
+      <div class="card"><h4>用量可查</h4><p><code>hx_ai_usage</code> 记录 user_id、provider_id、request_id、model_name、tokens、耗时、成败与 error_code；App「AI 余额」页展示剩余额度与本月消耗，后台可按模型 / 场景 / 用户汇总成本。</p></div>
+      <div class="card"><h4>Key 与降级</h4><p>模型 Key 只存在服务端密文列，不进日志与前端响应，App 不保存任何模型密钥；无网或额度用尽时 AI 入口置灰并说明原因，阅读、查词、发音、复习完全不依赖 AI。</p></div>
+    </div>
+
+    <h3>6.5 AI 生成英文文章：完整链路</h3>
+    <div class="flow">
+      <div class="st"><div class="n">1</div><b>提交需求</b><span>主题 · 级别<br>字数 · 场景</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">2</div><b>校验额度</b><span>JWT 鉴权<br>日 / 月额度</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">3</div><b>服务端生成</b><span>组装 Prompt<br>SSE 透传</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">4</div><b>本地标注</b><span>分词反查词库<br>标出超纲生词</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">5</div><b>入库可读</b><span>存 hx_article<br>article_source='ai'</span></div>
+    </div>
+
+    <p class="lead" style="margin:18px 0 10px">两条硬约束决定了这套链路是否好用：<b>释义、音标、例句一律不从模型取</b>，生成完用本地词库反查，避免幻觉和版权问题；<b>正文走流式纯文本</b>，只有标题与题目走结构化字段。</p>
+
+    <pre class="code"><span class="c">// Prompt 模板（服务端：huienglish-infrastructure/src/main/resources/prompts/article.st）</span>
+[system]
+你是英语阅读材料编写者。按 CEFR 等级控制词汇与句长，语言自然、有信息量。
+
+[user]
+等级：{{cefr}}   主题：{{topic}}   场景：{{scene}}
+字数：{{words}}  文体：{{genre}}  目标词：{{targetWords}}
+
+要求：
+1. 句子长度与词汇难度符合 {{cefr}}，不要学术长难句；
+2. 自然用上目标词，不要标注、不要解释、不要加粗；
+3. 第一行输出元信息 JSON，其后为正文段落，段落间空一行：
+{"title":"...","cefr":"...","minutes":3}</pre>
+
+    <pre class="code"><span class="c">POST /api/v1/ai/stream</span>
+Authorization: Bearer &lt;accessToken&gt;
+{ "scene": "article", "input": { "cefr": "B1", "topic": "remote work", "words": 220, "scene": "office" } }
+
+<span class="c">SSE 事件（每行一个事件；上游 delta 由服务端原样透传）</span>
+event: meta
+data: {"quota":{"dailyRemaining":1,"monthlyTokensRemaining":286400}}
+
+event: delta
+data: {"text":"Remote work has become..."}
+
+event: done
+data: {"usage":{"promptTokens":182,"completionTokens":318,"durationMs":6420}}</pre>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h4>不做的事：不输出音标释义</h4><p>模型音标常错、例句质量不稳。生成后本地分词，用 <code>hx_word</code> 反查，命不中的词标为"超纲生词"。</p></div>
+      <div class="card"><h4>不做的事：不一键生成整本</h4><p>按次生成、按需保存，避免额度和存储失控；同参数同主题按 prompt hash 缓存 24h。</p></div>
+      <div class="card"><h4>失败兜底</h4><p>主模型失败自动切默认模型；全部失败则推荐本地文章库，不让用户卡在空白页。</p></div>
+      <div class="card"><h4>内容安全</h4><p>生成文本先过敏感词过滤，命中则重新生成一次，仍不通过则丢弃并提示。</p></div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s5">
+    <h2><span class="num">07</span>技术架构</h2>
+    <p class="lead">基于 HarmonyOS NEXT（API 12+）、ArkTS 语言、Stage 模型。采用「UI 层 → 业务层 → AI 网关 → 数据层 → 平台能力层」五层结构，按业务域拆分为多个 HAR 模块。AI 与发音引擎都做成可插拔适配器：换模型、换音源不动上层代码。</p>
+
+    <div class="layer">
+      <div class="lh">L4 · 应用层 / ArkUI</div>
+      <div class="blocks">
+        <span class="blk b">今日页 TodayPage</span>
+        <span class="blk b">阅读器 ReaderPage</span>
+        <span class="blk b">查词浮层 LookupSheet</span>
+        <span class="blk b">生词本 VocabPage</span>
+        <span class="blk b">闪卡 ReviewPage</span>
+        <span class="blk b">词根图谱 RootGraph</span>
+        <span class="blk b">场景词表 ScenePage</span>
+        <span class="blk b">设置 SettingsPage</span>
+        <span class="blk b">服务卡片 Form</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh">L3 · 业务层 / ViewModel &amp; Domain</div>
+      <div class="blocks">
+        <span class="blk">DictService 分词查词</span>
+        <span class="blk">VocabService 生词增删改查</span>
+        <span class="blk">ReviewService 复习调度</span>
+        <span class="blk">RootService 词根匹配</span>
+        <span class="blk">SceneService 场景归类</span>
+        <span class="blk">ArticleService 阅读进度</span>
+        <span class="blk">StatsService 学习统计</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh">AI 与语音接入 · 服务端代理 / 可插拔适配</div>
+      <div class="blocks">
+        <span class="blk b">LlmClient 统一网关（调服务端 /api/v1/ai）</span>
+        <span class="blk">TtsProvider 云端音色</span>
+        <span class="blk">NlsAssessor 阿里云口语评测</span>
+        <span class="blk">SpeechTokenClient 语音临时凭证</span>
+        <span class="blk">MockAdapter 离线演示</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh">L2 · 数据层 / Repository</div>
+      <div class="blocks">
+        <span class="blk a">WordRepository</span>
+        <span class="blk a">VocabRepository</span>
+        <span class="blk a">RootRepository</span>
+        <span class="blk a">SceneRepository</span>
+        <span class="blk a">ArticleRepository</span>
+        <span class="blk a">ReviewLogRepository</span>
+        <span class="blk" style="background:#EEF2F0">relationalStore 本地库</span>
+        <span class="blk" style="background:#EEF2F0">preferences 偏好</span>
+        <span class="blk" style="background:#EEF2F0">rawfile 预置词库</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh">L1 · 平台能力层 / Kit</div>
+      <div class="blocks">
+        <span class="blk">Core Speech Kit · textToSpeech</span>
+        <span class="blk">Core Speech Kit · speechRecognizer</span>
+        <span class="blk">Media Kit · AVPlayer</span>
+        <span class="blk">Form Kit 服务卡片</span>
+        <span class="blk">Notification Kit 提醒</span>
+        <span class="blk">Background Tasks Kit</span>
+        <span class="blk">Network Kit · http / SSE</span>
+        <span class="blk">Asset Store Kit 令牌安全存储（refresh token / 可选 AccessToken）</span>
+        <span class="blk">Account Kit 华为账号一键登录</span>
+        <span class="blk">Cloud Foundation（可选同步）</span>
+      </div>
+    </div>
+
+    <h3>关键约定</h3>
+    <div class="grid2">
+      <div class="card"><h4>状态管理</h4><p>页面级用 <code>@State</code> / <code>@Provide</code>，跨页面共享的学习会话用 <code>AppStorage</code> + V2 装饰器（<code>@ObservedV2</code> / <code>@Trace</code>）。</p></div>
+      <div class="card"><h4>路由</h4><p>统一使用 <code>Navigation</code> + <code>NavPathStack</code> 单栈路由，替代页面 router，支持转场动画与返回栈恢复。</p></div>
+      <div class="card"><h4>词库导入</h4><p>词库以 JSON 存于 <code>resources/rawfile</code>，首次启动时流式解析入库，导入完成写入 version 标记，后续按版本增量更新。</p></div>
+      <div class="card"><h4>离线优先</h4><p>全部核心功能离线可用：查词、发音（离线音色）、复习、统计。联网仅用于同步与词库更新。</p></div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <h2><span class="num">08</span>数据模型</h2>
+    <p class="lead">以关系型数据库 <code>huienglish.db</code> 为主库（客户端 relationalStore，SQLite 语法），服务端为 MySQL 8.0。<b>两端共用同一套 <code>hx_</code> 表名与字段名</b>，同步映射 1:1。静态词库表与用户数据表分离，便于整库替换词库版本。</p>
+
+    <h3>命名规范（强制）</h3>
+    <p class="lead">表名一律带 <code>hx_</code> 前缀，小写 snake_case、单数实体；字段名小写 snake_case，禁止拼音、裸词、无意义缩写与 MySQL 保留字。建表脚本、实体类、DTO、同步协议都以本表为唯一标准，评审不通过不得合入。</p>
+    <table class="tbl">
+      <thead><tr><th style="width:140px">规则</th><th>要求</th><th style="width:270px">示例</th></tr></thead>
+      <tbody>
+        <tr><td><b>表名前缀</b></td><td>统一 <code>hx_</code> + 业务实体，单数、小写下划线；多对多关联表 <code>hx_&lt;主体&gt;_&lt;关联体&gt;</code>，禁止复数 <code>s</code></td><td><code>hx_word</code> · <code>hx_word_root</code> · <code>hx_scene_word</code></td></tr>
+        <tr><td><b>禁止保留字</b></td><td>表名与列名不得使用 MySQL 保留字（<code>interval</code>、<code>order</code>、<code>key</code>、<code>rank</code>、<code>group</code>、<code>range</code> 等），必须换语义名</td><td><code>interval</code> → <code>interval_days</code>；<code>key</code> → <code>key_alias</code></td></tr>
+        <tr><td><b>主键与外键</b></td><td>主键统一 <code>id</code>（服务端 <code>BIGINT UNSIGNED</code>，客户端 <code>INTEGER</code>）；外键 <code>&lt;实体&gt;_id</code></td><td><code>word_id</code> · <code>scene_id</code> · <code>provider_id</code></td></tr>
+        <tr><td><b>禁止裸词</b></td><td><code>type / status / name / level / source / mode / grade / model / size</code> 一律带业务语义前缀或后缀</td><td><code>root_type</code> · <code>learn_status</code> · <code>scene_name</code> · <code>cefr_level</code> · <code>model_name</code></td></tr>
+        <tr><td><b>禁用缩写与拼音</b></td><td>单词写完整英文，不用 <code>ef / pos / cnt / num / size</code> 等缩写，不用拼音首字母</td><td><code>ef</code> → <code>ease_factor</code>；<code>pos</code> → <code>part_of_speech</code></td></tr>
+        <tr><td><b>布尔字段</b></td><td>一律 <code>is_</code> 前缀，取值 0 / 1（<code>TINYINT(1)</code>），禁止 <code>enabled / ok / flag</code> 裸名</td><td><code>is_enabled</code> · <code>is_default</code> · <code>is_stream</code> · <code>is_ok</code></td></tr>
+        <tr><td><b>枚举字段</b></td><td>后缀 <code>_type / _status / _mode / _channel</code>，取值英文小写单数，库内注释列全</td><td><code>learn_status</code> ∈ new / learning / mastered</td></tr>
+        <tr><td><b>时间与单位</b></td><td>时刻 <code>_at</code>（<code>DATETIME(3)</code>，UTC）· 日期 <code>_date</code> · 天数 <code>_days</code> · 秒 <code>_seconds</code> · 毫秒 <code>_ms</code> · 次数 <code>_count</code> · 字节 <code>_bytes</code></td><td><code>added_at</code> · <code>due_at</code> · <code>stat_date</code> · <code>duration_ms</code> · <code>review_count</code></td></tr>
+        <tr><td><b>语言与 JSON</b></td><td>语言码用 ISO 639-1（<code>_en</code> / <code>_zh</code>，不用 <code>_cn</code>）；JSON 列以 <code>_json</code> 结尾</td><td><code>meaning_zh</code> · <code>sentence_en</code> · <code>content_json</code> · <code>payload_json</code></td></tr>
+        <tr><td><b>审计字段</b></td><td>所有表必备 <code>created_at</code>、<code>updated_at</code>；软删表加 <code>deleted_at</code>；参与同步的表加 <code>rev</code>、<code>client_uuid</code>（服务端另加 <code>user_id</code>）</td><td>见下方各表字段清单</td></tr>
+        <tr><td><b>索引命名</b></td><td>普通索引 <code>idx_&lt;表名去 hx_&gt;_&lt;字段&gt;</code>，唯一索引 <code>uk_…</code>，外键 <code>fk_…</code></td><td><code>idx_vocab_due_at</code> · <code>uk_vocab_client_uuid</code></td></tr>
+        <tr><td><b>字符与长度</b></td><td>标识符仅 <code>a-z0-9_</code>，长度 ≤ 32，不以数字开头，不用双下划线</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <p class="lead" style="margin-top:12px"><b>本次改名范围</b>：<code>t_word</code>→<code>hx_word</code>、<code>t_example</code>→<code>hx_word_example</code>、<code>t_root</code>→<code>hx_root</code>、<code>t_progress</code>→<code>hx_reading_progress</code>、<code>t_session</code>→<code>hx_user_session</code>、<code>t_report_*</code>→<code>hx_report_*</code>，其余表直接加前缀；字段同步按规范校正（如 <code>ef</code>→<code>ease_factor</code>、<code>interval</code>→<code>interval_days</code>、<code>new_cnt</code>→<code>new_word_count</code>）。接口 JSON 仍用 camelCase（<code>intervalDays</code>、<code>easeFactor</code>），由 MapStruct 与 Jackson 统一做 snake_case ↔ camelCase 映射。</p>
+
+    <h3>词库表（只读，随词库版本更新）</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:150px">表名</th><th>关键字段</th><th style="width:190px">说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>hx_word</code></td><td><code>id</code> · spelling · lemma · phonetic_uk · phonetic_us · part_of_speech · meaning_zh · cefr_level · freq_rank · root_id · etymology · syllables · stress_position · audio_uk · audio_us · created_at · updated_at</td><td>单词主表，约 8000 词；后四列为 v1.1 新增音节 / 重音 / 真人录音</td></tr>
+        <tr><td><code>hx_word_example</code></td><td><code>id</code> · word_id · sentence_en · translation_zh · audio_url · example_source · created_at</td><td>例句，带出处</td></tr>
+        <tr><td><code>hx_root</code></td><td><code>id</code> · root_type(root/prefix/suffix) · root_text · meaning_zh · origin · story · difficulty_level · created_at</td><td>词根词缀表，约 130 条</td></tr>
+        <tr><td><code>hx_word_root</code></td><td><code>id</code> · word_id · root_id · morpheme_meaning</td><td>单词×词根 多对多，记录该词中语素含义</td></tr>
+        <tr><td><code>hx_scene</code></td><td><code>id</code> · scene_name · scene_category · color_hex · description · sort_order · created_at</td><td>12 个生活办公场景</td></tr>
+        <tr><td><code>hx_scene_word</code></td><td><code>id</code> · scene_id · word_id · importance_weight</td><td>场景×单词，importance_weight 为场景内重要度</td></tr>
+        <tr><td><code>hx_article</code></td><td><code>id</code> · title · cefr_level · estimated_minutes · content_json · tags_json · cover_url · article_source(preset/ai/user) · provider_id · model_name · prompt_hash · created_at · updated_at</td><td>阅读文章，正文按段存 JSON；article_source 区分内置 / AI 生成 / 用户自建，支持重新生成</td></tr>
+      </tbody>
+    </table>
+
+    <h3>用户表（读写）</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:150px">表名</th><th>关键字段</th><th style="width:190px">说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>hx_vocab</code></td><td><code>id</code> · client_uuid · <code>user_id</code> · word_id · learn_status(new/learning/mastered) · ease_factor · interval_days · due_at · review_count · lapse_count · added_at · mastered_at · source_channel · context_sentence · scene_id · note · rev · created_at · updated_at · deleted_at</td><td>生词本，一条 = 一个用户词条；客户端与服务端同名同构</td></tr>
+        <tr><td><code>hx_review_log</code></td><td><code>id</code> · client_uuid · <code>user_id</code> · vocab_id · review_grade(0–5) · review_mode · duration_ms · reviewed_at · created_at</td><td>复习流水，只追加不修改，用于统计与调参</td></tr>
+        <tr><td><code>hx_reading_progress</code></td><td><code>id</code> · <code>user_id</code> · article_id · paragraph_index · progress_percent · finished_at · updated_at</td><td>阅读进度</td></tr>
+        <tr><td><code>hx_daily_stat</code></td><td><code>id</code> · <code>user_id</code> · stat_date · new_word_count · review_word_count · correct_word_count · duration_seconds · created_at · updated_at</td><td>按天聚合，驱动打卡日历与曲线</td></tr>
+      </tbody>
+    </table>
+
+    <h3>AI 与音源表（v1.1 新增）</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:170px">表名</th><th>关键字段</th><th style="width:190px">说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>hx_ai_provider</code></td><td><code>id</code> · provider_name · provider_type(qwen/deepseek/compat) · base_url · model_name · key_cipher · temperature · max_tokens · is_stream · is_enabled · is_default · last_test_at · is_last_test_passed · created_at · updated_at</td><td><b>仅服务端</b>：模型配置实例，可多条并存；Key 密文存 <code>key_cipher</code>（AES-256-GCM / KMS），接口只回掩码</td></tr>
+        <tr><td><code>hx_ai_usage</code></td><td><code>id</code> · <code>user_id</code> · provider_id · request_id · usage_scene · model_name · prompt_tokens · completion_tokens · duration_ms · is_ok · error_code · created_at</td><td>调用流水与用量统计；按用户 / 场景 / 模型对账</td></tr>
+        <tr><td><code>hx_tts_cache</code></td><td><code>id</code> · text_hash · voice_code · tts_engine · file_path · file_size_bytes · last_play_at · created_at</td><td>发音缓存索引，驱动 LRU 淘汰</td></tr>
+        <tr><td><code>hx_speech_score</code></td><td><code>id</code> · vocab_id · accuracy_score · fluency_score · completeness_score · overall_score · audio_path · created_at</td><td>跟读评分记录</td></tr>
+        <tr><td><code>hx_word</code> 新增字段</td><td>syllables · stress_position · audio_uk · audio_us</td><td>音节划分、重音位置、真人录音路径（已并入词库表，此处仅作对照）</td></tr>
+        <tr><td><code>hx_article</code> 新增字段</td><td>article_source(preset/ai/user) · provider_id · model_name · prompt_hash</td><td>区分内置文章与 AI 生成文章，支持重新生成（已并入词库表）</td></tr>
+      </tbody>
+    </table>
+
+    <h3>服务端专属表（账号 · 会话 · 额度 · 报表）</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:170px">表名</th><th>关键字段</th><th style="width:190px">说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>hx_user</code></td><td><code>id</code> · phone · password_hash · nickname · avatar_url · token_version · account_status · created_at · updated_at · deleted_at</td><td>正式账号，手机号唯一；注销走 30 天冷静期</td></tr>
+        <tr><td><code>hx_user_session</code></td><td><code>id</code> · user_id · device_id · device_name · refresh_token_hash · expires_at · last_active_at · created_at</td><td>设备会话，支持查看与踢下线</td></tr>
+        <tr><td><code>hx_user_setting</code></td><td><code>id</code> · user_id · daily_word_goal · accent_type · theme_code · updated_at</td><td>用户设置，冲突时以服务端为准</td></tr>
+        <tr><td><code>hx_user_huawei</code></td><td><code>id</code> · user_id · openid · unionid · phone · created_at</td><td>华为账号绑定关系，openid 唯一</td></tr>
+        <tr><td><code>hx_quota_plan</code></td><td><code>id</code> · plan_code(free/plus/custom) · plan_name · daily_article_quota · monthly_token_quota · daily_speech_quota · max_tokens_per_request · is_enabled · created_at · updated_at</td><td>套餐额度模板，运营后台维护</td></tr>
+        <tr><td><code>hx_user_quota</code></td><td><code>id</code> · <code>user_id</code> · plan_code · monthly_token_quota · monthly_token_used · quota_month · daily_article_quota · daily_article_used · daily_speech_quota · daily_speech_used · quota_date · created_at · updated_at</td><td>用户当前额度与已用量；<code>quota_date</code> 形如 2026-12-17、<code>quota_month</code> 形如 2026-12，跨日 / 跨月清零</td></tr>
+        <tr><td><code>hx_report_daily</code> / <code>hx_report_weekly</code> / <code>hx_report_monthly</code> / <code>hx_report_yearly</code></td><td><code>id</code> · user_id · period_key · payload_json · generated_at · updated_at</td><td>四张报表表，唯一键 <code>(user_id, period_key)</code>，快照存 JSON 列</td></tr>
+      </tbody>
+    </table>
+
+    <h3>表关系</h3>
+    <div class="tree">
+hx_word ──1:N──&gt; hx_word_example
+hx_word ──N:M──&gt; hx_root        （hx_word_root 连接，带 morpheme_meaning）
+hx_word ──N:M──&gt; hx_scene       （hx_scene_word 连接，带 importance_weight）
+hx_article ──N:M──&gt; hx_word     （文章内嵌词，通过正文分词标注）
+hx_vocab ──N:1──&gt; hx_word
+hx_vocab ──1:N──&gt; hx_review_log
+hx_vocab ──N:1──&gt; hx_scene      （可选，主要来源场景）
+hx_ai_provider ──1:N──&gt; hx_ai_usage
+hx_article ──N:1──&gt; hx_ai_provider  （AI 生成的文章）
+    </div>
+
+    <h3>建表与初始化（示意）</h3>
+    <pre class="code"><span class="c">// data/src/main/ets/db/DbHelper.ets</span>
+import { relationalStore } from '@kit.ArkData';
+
+const CREATE_VOCAB = `CREATE TABLE IF NOT EXISTS hx_vocab (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_uuid TEXT NOT NULL,
+  word_id INTEGER NOT NULL,
+  learn_status TEXT NOT NULL DEFAULT 'new',
+  ease_factor REAL NOT NULL DEFAULT 2.5,
+  interval_days INTEGER NOT NULL DEFAULT 0,
+  due_at INTEGER NOT NULL DEFAULT 0,
+  review_count INTEGER NOT NULL DEFAULT 0,
+  lapse_count INTEGER NOT NULL DEFAULT 0,
+  added_at INTEGER NOT NULL,
+  source_channel TEXT,
+  context_sentence TEXT,
+  scene_id INTEGER,
+  note TEXT,
+  rev INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+)`;
+const CREATE_UK = `CREATE UNIQUE INDEX IF NOT EXISTS uk_vocab_client_uuid ON hx_vocab(client_uuid)`;
+const CREATE_IDX = `CREATE INDEX IF NOT EXISTS idx_vocab_due_at ON hx_vocab(due_at)`;
+
+export async function initDb(ctx: Context): Promise&lt;relationalStore.RdbStore&gt; {
+  const cfg: relationalStore.StoreConfig = {
+    name: 'huienglish.db',
+    securityLevel: relationalStore.SecurityLevel.S1
+  };
+  const store = await relationalStore.getRdbStore(ctx, cfg);
+  await store.executeSql(CREATE_VOCAB);
+  await store.executeSql(CREATE_UK);
+  await store.executeSql(CREATE_IDX);
+  return store;
+}</pre>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <h2><span class="num">09</span>核心算法与关键实现</h2>
+
+    <h3>7.1 点词查词流程</h3>
+    <div class="flow">
+      <div class="st"><div class="n">1</div><b>取词</b><span>提取点击位置<br>所在 token</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">2</div><b>归一</b><span>小写 · 去标点<br>词形还原</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">3</div><b>查索引</b><span>内存 HashMap<br>O(1) 命中</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">4</div><b>补全</b><span>释义 · 例句<br>词根 · 搭配</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">5</div><b>浮层渲染</b><span>BottomSheet<br>显示</span></div>
+    </div>
+    <pre class="code"><span class="c">// core/src/main/ets/dict/Lemmatizer.ets</span>
+const SUFFIX: [string, string[]][] = [
+  ['ies', ['y']], ['ied', ['y']], ['ing', ['', 'e']],
+  ['ed', ['', 'e']], ['es', ['', 'e']], ['s', ['']],
+  ['ly', ['', 'le']], ['er', ['', 'e']], ['est', ['', 'e']]
+];
+
+export function lemmaCandidates(token: string): string[] {
+  const w = token.toLowerCase().replace(/[^a-z'-]/g, '');
+  const out = [w];
+  for (const [suf, reps] of SUFFIX) {
+    if (w.endsWith(suf) && w.length &gt; suf.length + 2) {
+      const stem = w.slice(0, -suf.length);
+      for (const r of reps) { out.push(stem + r); }
+      if (stem.length &gt; 2 &amp;&amp; stem[stem.length - 1] === stem[stem.length - 2]) {
+        out.push(stem.slice(0, -1)); <span class="c">// running → run</span>
+      }
+    }
+  }
+  return out;
+}</pre>
+
+    <h3>7.2 单词发音封装</h3>
+    <pre class="code"><span class="c">// core/src/main/ets/speech/Tts.ets</span>
+import { textToSpeech } from '@kit.CoreSpeechKit';
+
+export class Tts {
+  private engine: textToSpeech.TextToSpeechEngine | null = null;
+
+  async init(accent: 'en-US' | 'en-GB' = 'en-GB'): Promise&lt;void&gt; {
+    this.engine = await textToSpeech.createEngine({
+      language: accent, person: 0, online: 1,
+      extraParams: { 'style': 'interaction-broadcast', 'locate': 'CN' }
+    });
+  }
+
+  speak(text: string, accent: 'en-US' | 'en-GB' = 'en-GB', speed = 1.0): void {
+    if (!this.engine) { return; }
+    this.engine.speak(text, {
+      requestId: `tts-${Date.now()}`,
+      extraParams: { 'queueMode': 0, 'speed': speed, 'volume': 2, 'pitch': 1, 'language': accent }
+    });
+  }
+
+  release(): void { this.engine?.shutdown(); this.engine = null; }
+}</pre>
+
+    <h3>7.3 间隔重复调度（SM-2 简化版）</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:110px">评分</th><th style="width:80px">q 值</th><th>调度策略</th></tr></thead>
+      <tbody>
+        <tr><td>忘记</td><td>0</td><td>重置 <code>reps=0</code>，<code>interval=1</code>，<code>lapses+1</code>；当天重新入队</td></tr>
+        <tr><td>模糊</td><td>2</td><td>重置 <code>reps=0</code>，<code>interval=1</code>，<code>ef -= 0.14</code></td></tr>
+        <tr><td>认识</td><td>4</td><td><code>reps==1 → 1天</code>，<code>reps==2 → 6天</code>，之后 <code>interval *= ef</code></td></tr>
+        <tr><td>熟练</td><td>5</td><td>同"认识"，但 <code>ef += 0.1</code>，且 <code>interval</code> 额外 ×1.2</td></tr>
+      </tbody>
+    </table>
+    <pre class="code"><span class="c">// features/review/src/main/ets/service/Sm2.ets</span>
+export interface SrsState { ef: number; interval: number; reps: number; lapses: number; }
+
+export function schedule(s: SrsState, grade: 0 | 2 | 4 | 5): SrsState {
+  let { ef, interval, reps, lapses } = s;
+  if (grade &lt; 3) {
+    reps = 0; interval = 1; lapses += 1;
+    ef = Math.max(1.3, ef - 0.14);
+  } else {
+    reps += 1;
+    if (reps === 1) { interval = 1; }
+    else if (reps === 2) { interval = 6; }
+    else { interval = Math.round(interval * ef); }
+    if (grade === 5) { ef = Math.min(2.8, ef + 0.1); interval = Math.round(interval * 1.2); }
+  }
+  return { ef, interval: Math.min(interval, 180), reps, lapses };
+}</pre>
+    <p class="lead" style="margin-top:10px">算法内部变量沿用 SM-2 习惯记法 <code>ef / interval / reps / lapses</code>；落库到 <code>hx_vocab</code> 时按命名规范映射为 <code>ease_factor / interval_days / review_count / lapse_count</code>，由 Repository 统一转换，页面与算法层不直接拼 SQL。</p>
+
+    <h3>7.4 词根归类规则</h3>
+    <div class="grid2">
+      <div class="card"><h4>入库即归类</h4><p>生词加入时，查询 <code>hx_word_root</code> 得到主词根，写入词根的掌握度统计；若该词属于多个场景，则记录权重最高的一个作为 <code>scene_id</code>。</p></div>
+      <div class="card"><h4>反向补全</h4><p>点开任一词根时，实时拉取其家族单词并按「已学 / 未学」着色，未学词可一键加入生词本形成"整族学习"。</p></div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <h2><span class="num">10</span>工程结构</h2>
+    <p class="lead">DevEco Studio 工程采用「1 个 HAP + 多个 HAR」的组织方式，业务模块互不依赖，只依赖 <code>core</code> 与 <code>common</code>。<b>应用包名（bundleName）定为 <code>com.hx.huixienglish</code></b>，模块名 <code>entry</code>（HAP），图中 <code>features/*</code> 为静态 HAR。v1.1 在 <code>core</code> 下新增 <code>ai/</code>（统一网关与适配器）和 <code>speech/Pronouncer.ets</code>（发音管线）。</p>
+    <div class="tree">
+HuiEnglish/
+├── AppScope/                       全局配置 · 应用图标 · 应用名
+│   └── app.json5                   bundleName: com.hx.huixienglish
+├── entry/                          主 HAP：Ability · 路由表 · 启动页
+│   └── src/main/ets/
+│       ├── entryability/EntryAbility.ets
+│       ├── pages/Index.ets         Navigation 容器
+│       └── router/RouterMap.ets
+├── features/
+│   ├── home/                       今日页 · 每日一词
+│   ├── reader/                     阅读器 · 查词浮层
+│   ├── vocab/                      生词本 · 单词详情
+│   ├── review/                     闪卡 · SM-2 调度
+│   ├── root/                       词根列表 · 放射图谱
+│   └── scene/                      场景词表
+├── core/                           平台能力封装
+│   ├── speech/Pronouncer.ets · Tts.ets · Asr.ets
+│   ├── ai/LlmClient.ets · providers/ · prompts/
+│   ├── dict/Lemmatizer.ets · Lookup.ets
+│   └── review/Sm2.ets
+├── data/                           数据层
+│   ├── model/                      Word · Root · Vocab · Scene · AiProvider
+│   ├── db/DbHelper.ets             RDB 初始化与迁移（v1.1 含 AI / TTS 表）
+│   └── repository/                 *Repository · AiProviderRepository
+├── common/                         通用 UI 与工具
+│   ├── theme/Color.ets · Type.ets
+│   ├── components/WordCard · MiniBar · Tag
+│   └── utils/DateUtil.ets · Logger.ets
+├── form/                           服务卡片 FormExtensionAbility
+└── resources/rawfile/
+    ├── words.json                  8000 词条
+    ├── roots.json                  词根词缀 130 条
+    ├── scenes.json                 12 场景定义
+    └── articles/                   分级文章包
+    </div>
+  </section>
+
+  <!-- 11 服务端架构 -->
+  <section id="s11">
+    <h2><span class="num">11</span>后端服务架构：要不要前后端分离</h2>
+    <p class="lead">结论：<b>需要服务端，但不是传统意义上的"前后端分离"</b>。短信验证码、密码找回、AI 模型 Key 托管、跨设备同步与报表聚合，这四件事只能放服务端；而查词、发音、复习、阅读全部本地完成——<b>离线优先 + 云同步</b>的混合架构才适合学习类应用。</p>
+
+    <h3>11.1 能力边界：哪些放端、哪些放云</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:150px">能力</th><th style="width:200px">客户端</th><th style="width:190px">服务端</th><th>原因</th></tr></thead>
+      <tbody>
+        <tr><td>查词 / 词根 / 场景</td><td>本地 RDB + 词库包</td><td>词库包版本下发</td><td>离线可用、零延迟</td></tr>
+        <tr><td>发音</td><td>录音包 + 缓存 + 系统 TTS</td><td>云端 TTS 代理（可选）</td><td>断网也能读</td></tr>
+        <tr><td>复习调度 SM-2</td><td>本地计算与落库</td><td>—</td><td>不依赖网络往返</td></tr>
+        <tr><td>账号 / 密码 / 短信</td><td>只调接口</td><td><b>全部</b></td><td>短信密钥与风控不能下发</td></tr>
+        <tr><td>AI 模型调用</td><td>支持自配 Key 直连</td><td><b>官方托管代理 + 配额</b></td><td>防 Key 泄露、统一计费</td></tr>
+        <tr><td>学习报表</td><td>本地实时聚合</td><td><b>跨端聚合 + 分享</b></td><td>本地离线也能看，云端口径统一</td></tr>
+        <tr><td>内容包（文章/录音）</td><td>缓存</td><td><b>热更新与灰度</b></td><td>不发版即可上新内容</td></tr>
+      </tbody>
+    </table>
+
+    <h3>11.2 服务端架构</h3>
+    <div class="layer">
+      <div class="lh">客户端 · 鸿蒙 App</div>
+      <div class="blocks">
+        <span class="blk b">ArkTS / ArkUI 页面层</span>
+        <span class="blk b">本地 relationalStore（离线优先）</span>
+        <span class="blk b">SyncEngine 增量同步引擎</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh">接入层 · HTTPS / TLS 1.3 · Bearer JWT</div>
+      <div class="blocks">
+        <span class="blk a">Nginx / APISIX 网关：TLS 终止 · 限流 · WAF · 防刷</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh">应用层 · Spring Boot 3 REST API（Java 17 LTS）</div>
+      <div class="blocks">
+        <span class="blk b">Auth 注册 / 密码 / 短信 / 找回 / 会话</span>
+        <span class="blk b">Sync 增量拉取 / 推送 / 冲突合并</span>
+        <span class="blk b">Report 日 / 周 / 月 / 年报表</span>
+        <span class="blk b">Content 词库 / 文章 / 录音包版本</span>
+        <span class="blk b">AiProxy 模型代理（SSE 透传）+ 用户额度扣减</span>
+        <span class="blk b">Speech 语音临时凭证下发（NLS AccessToken）</span>
+        <span class="blk b">Admin 内容运营后台</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh">数据与基础设施层</div>
+      <div class="blocks">
+        <span class="blk">MySQL 8.0（InnoDB）主数据 + JSON 报表快照</span>
+        <span class="blk">Redis 7 验证码 / 会话 / 限流 / 排行</span>
+        <span class="blk">Quartz 定时任务（Java 原生）</span>
+        <span class="blk">对象存储 OSS + CDN 录音包</span>
+        <span class="blk">短信通道（阿里云 SMS）</span>
+        <span class="blk">Logback + OpenTelemetry 日志与链路追踪</span>
+      </div>
+    </div>
+
+    <h3>11.3 技术选型</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:130px">层次</th><th style="width:230px">选型</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>语言与运行时</td><td>Java 17 LTS</td><td>基线锁定 JDK 17（Spring Boot 3 最低要求即 17）；不使用虚拟线程，I/O 密集处用线程池调优 / 异步处理；<code>maven.compiler.release=17</code></td></tr>
+        <tr><td>后端框架</td><td>Spring Boot 3.x（Spring MVC）</td><td>生态成熟，国内云 / AI / 语音 SDK 覆盖最全</td></tr>
+        <tr><td>安全</td><td>Spring Security 6 + JJWT（RS256）</td><td>无状态 JWT + Refresh 轮换，密码 Argon2id</td></tr>
+        <tr><td>数据访问</td><td>MyBatis-Plus + Flyway</td><td>Flyway 管 schema 迁移，复杂报表聚合走手写 SQL</td></tr>
+        <tr><td>数据库</td><td>MySQL 8.0（InnoDB · utf8mb4）</td><td>JSON 列存报表快照与文章正文；按需主从读写分离</td></tr>
+        <tr><td>缓存</td><td>Redis 7 + Redisson</td><td>验证码、Refresh Token、限流计数、分布式锁</td></tr>
+        <tr><td>定时任务</td><td>Quartz（或 XXL-Job）</td><td>报表预聚合、过期清理、对账</td></tr>
+        <tr><td>AI 网关</td><td>Spring AI Alibaba + SSE 透传</td><td>DashScope / DeepSeek / OpenAI 兼容端点，多模型路由与配额</td></tr>
+        <tr><td>语音与内容</td><td>百炼 TTS · 阿里云 NLS 口语评测 · OSS + CDN</td><td>批量合成音频包、跟读评分、词库包热更新</td></tr>
+        <tr><td>管理后台</td><td>Vue 3 + Element Plus（芋道 / RuoYi 脚手架）</td><td>词库、音频包、配额、用户与报表运营</td></tr>
+        <tr><td>短信</td><td>阿里云短信服务（dysmsapi20170525）</td><td>官方 Java SDK；AccessKey 与签名 / 模板只放服务端；抽象 <code>SmsProvider</code>，默认 <code>AliyunSmsProvider</code>，测试用 <code>MockSmsProvider</code></td></tr>
+        <tr><td>部署</td><td>Docker Compose → K8s</td><td>单机可跑，后续平滑扩容</td></tr>
+      </tbody>
+    </table>
+    <p class="lead" style="margin-top:14px"><b>选型理由</b>：本产品的差异化在 AI 代理、口语评测 / 音频合成、内容运营后台三块，这三块的国内官方 SDK 与工程脚手架以 Java 最齐；核心 API（认证、同步、报表）Java 与 C# 并无实质差距。服务端统一 Java 单技术栈，不混用两种语言。</p>
+    <p class="lead" style="margin-top:12px"><b>JDK 17 落地约定</b>：基线锁定 JDK 17，<code>pom.xml</code> 统一 <code>java.version=17</code> 与 <code>maven.compiler.release=17</code>，Spring Boot 3.2.x。虚拟线程需 JDK 21，本版不使用；高并发 I/O 靠 Tomcat 线程池 + 异步 / <code>WebClient</code>。禁止依赖任何 JDK 21 专属特性（虚拟线程 API、Sequenced Collections 等），本地与 CI 都用 17 构建。日后升 21 只需改编译版本并开启 <code>spring.threads.virtual.enabled=true</code>。</p>
+    <p class="lead" style="margin-top:12px"><b>MySQL 落地约定</b>：选 MySQL 8.0（后续可平滑升 8.4 LTS），与团队既有运维、备份、监控体系一致。以下四条在建表阶段就定死，避免后期返工。</p>
+    <div class="grid2">
+      <div class="card"><h4>版本 · 引擎 · 字符集</h4><p>MySQL 8.0，InnoDB，<code>utf8mb4</code> / <code>utf8mb4_0900_ai_ci</code>；时区统一 UTC，时间列用 <code>DATETIME(3)</code> 存毫秒，连接串固定 <code>serverTimezone=UTC</code>。</p></div>
+      <div class="card"><h4>JSON 列的正确用法</h4><p><code>payload_json</code>（报表快照）、<code>content_json</code>（文章正文）用原生 <code>JSON</code> 类型；需要检索的字段（<code>period_key</code>、<code>cefr_level</code>、<code>article_source</code>）单独建普通列并加索引，查询不依赖 JSON 路径。MyBatis-Plus 用 <code>JacksonTypeHandler</code> 映射。</p></div>
+      <div class="card"><h4>关键索引</h4><p>同步拉取走 <code>(user_id, updated_at, id)</code> 联合索引做游标；报表表主键 <code>(user_id, period_key)</code>；复习流水建 <code>(user_id, reviewed_at)</code>；验证码与限流走 Redis，不落库。</p></div>
+      <div class="card"><h4>容量与演进</h4><p><code>hx_review_log</code> 增长最快：先按 <code>user_id</code> 冷热归档，单表过千万再按用户哈希分表；报表聚合可读从库。Flyway 脚本放 <code>db/migration/V{n}__desc.sql</code>，禁止手工改生产表结构。</p></div>
+    </div>
+
+    <h3>11.4 服务端工程结构</h3>
+    <div class="tree">
+huienglish-server/                 Maven 多模块聚合工程
+├── huienglish-api/                控制器 · 鉴权过滤器 · springdoc-openapi · 限流
+├── huienglish-application/        用例服务 · DTO · MapStruct 转换 · 参数校验
+├── huienglish-domain/             实体 · 领域规则（SM-2 · 报表口径）
+├── huienglish-infrastructure/     MyBatis-Plus · Redisson · 短信 · OSS · Spring AI 代理
+├── huienglish-jobs/               Quartz 定时任务（日报/周报/月报/年报）
+├── huienglish-admin/              运营后台 API（或独立 Vue3 工程接入）
+├── tests/                         单元测试 · 接口集成测试（Testcontainers）
+└── deploy/  docker-compose.yml · nginx.conf · Dockerfile
+    </div>
+
+    <h3>11.5 接口规范</h3>
+    <div class="grid2">
+      <div class="card"><h4>版本与响应包</h4><p>路径带版本 <code>/api/v1/...</code>；统一返回 <code>{ code, message, data, traceId }</code>，<code>code = 0</code> 为成功。</p></div>
+      <div class="card"><h4>错误码分段</h4><p>10xxx 认证 · 20xxx 同步 · 30xxx 报表 · 40xxx AI · 50xxx 系统。客户端按段做统一提示。</p></div>
+      <div class="card"><h4>鉴权头</h4><p><code>Authorization: Bearer &lt;accessToken&gt;</code>；刷新用 refresh token，不走 Cookie。</p></div>
+      <div class="card"><h4>环境</h4><p>dev / test / prod 三套，配置走环境变量；密钥进密钥管理，不进仓库。</p></div>
+    </div>
+  </section>
+
+  <!-- 12 用户与认证 -->
+  <section id="s12">
+    <h2><span class="num">12</span>用户与认证体系</h2>
+    <p class="lead">手机号是唯一主账号。支持密码登录、短信验证码登录、密码找回、华为账号一键登录；<b>游客可先用后注册</b>，本地数据在登录时无缝合并。</p>
+
+    <h3>12.1 账号形态</h3>
+    <div class="grid3">
+      <div class="card"><div class="k">游客</div><h4>本地设备 ID</h4><p>功能全开、数据仅存本地；首次启动即生成，随时可升级为正式账号。</p></div>
+      <div class="card"><div class="k">正式用户</div><h4>手机号唯一</h4><p>注册或首次验证码登录自动建号；登录后把游客期间的生词、进度合并上去。</p></div>
+      <div class="card"><div class="k">第三方</div><h4>华为账号一键登录</h4><p>Account Kit 取 <code>authorizationCode</code>，服务端换取令牌并自动建号 / 绑定手机号，<b>v1 必做</b>。</p></div>
+    </div>
+
+    <h3>12.2 四种认证方式</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:150px">方式</th><th>流程</th><th style="width:190px">适用</th></tr></thead>
+      <tbody>
+        <tr><td><b>手机号 + 密码</b></td><td>注册时设置密码（8–20 位，字母+数字）；登录校验 Argon2id 哈希</td><td>老用户、常用设备</td></tr>
+        <tr><td><b>短信验证码登录</b></td><td>发送 6 位码 → 5 分钟有效 → 校验；未注册自动建号</td><td>新用户、忘记密码</td></tr>
+        <tr><td><b>密码找回</b></td><td>短信验证码验证身份 → 设置新密码 → 所有旧会话失效</td><td>忘记密码</td></tr>
+        <tr><td><b>华为账号一键登录</b></td><td>客户端取 authorizationCode → 服务端换 token 并取 openid / 手机号 → 建号或绑定手机号 → 签发本系统 JWT</td><td>v1 必做</td></tr>
+      </tbody>
+    </table>
+
+    <p class="lead" style="margin-top:14px"><b>短信通道：阿里云短信服务（SMS）。</b>服务端接入 <code>dysmsapi20170525</code> 官方 Java SDK，AccessKey、签名 <code>sign_name</code> 与模板 <code>template_code</code>（<code>login / register / reset</code> 各一套）只放服务端配置与环境变量，不进仓库、不下发客户端。代码里保留 <code>SmsProvider</code> 接口：生产实现 <code>AliyunSmsProvider</code>，本地与 CI 用 <code>MockSmsProvider</code>（验证码写日志、固定 123456 便于联调）。签名与模板需先在阿里云控制台报备通过（约 1–3 个工作日）。</p>
+
+    <p class="lead" style="margin-top:14px"><b>华为账号一键登录（v1.6 定为 v1 必做）</b>：与手机号账号共用一套用户体系，不另建账号孤岛。客户端拉起 Account Kit 授权页拿到 <code>authorizationCode</code>，服务端用 <code>client_id</code> / <code>client_secret</code> 换令牌并取 openid、unionid 与手机号；命中已绑定 openid 直接登录，否则按手机号合并到已有账号或自动建号，最后签发本系统 JWT。</p>
+    <div class="grid2">
+      <div class="card"><h4>端侧</h4><p>Account Kit 的 <code>HuaweiIDProvider.createAuthorizationWithHuaweiIDRequest()</code> 请求授权码，已授权时静默完成；回调拿到 <code>authorizationCode</code> 后调 <code>POST /api/v1/auth/login/huawei</code>，端上不放任何密钥。</p></div>
+      <div class="card"><h4>服务端</h4><p>用 <code>client_id</code> + <code>client_secret</code> 调华为 OAuth 换 token，再取用户信息；绑定关系记 <code>hx_user_huawei</code>（user_id · openid · unionid · phone · created_at），openid 唯一，手机号冲突时合并到已有账号。</p></div>
+      <div class="card"><h4>AGC 前置配置</h4><p>华为开发者联盟开通 Account Kit；应用包名填 <code>com.hx.huixienglish</code> 并录入签名证书指纹（否则端侧授权报错）；申请手机号 scope；<code>client_id</code> / <code>client_secret</code> 只放服务端配置不进仓库。</p></div>
+      <div class="card"><h4>降级与合规</h4><p>设备无华为账号、用户拒绝授权或换取失败时回落短信验证码登录；首次授权前展示隐私声明，说明获取 openid 与手机号的用途。</p></div>
+    </div>
+
+    <h3>12.3 Token 与会话</h3>
+    <div class="grid2">
+      <div class="card"><h4>Access Token</h4><p>JWT（RS256），有效期 30 分钟，载荷含 <code>uid</code>、<code>sid</code>、<code>ver</code>；客户端存 Asset Store Kit。</p></div>
+      <div class="card"><h4>Refresh Token</h4><p>随机 256bit，服务端存哈希，30 天；<b>每次刷新轮换</b>，检测到旧 token 复用则强制全端下线。</p></div>
+      <div class="card"><h4>设备会话</h4><p><code>hx_user_session</code> 记录设备名、最近活跃；设置页可查看登录设备并逐个踢下线。</p></div>
+      <div class="card"><h4>密码变更</h4><p>改密 / 重设 / 注销后 <code>token_version + 1</code>，已签发的 Access Token 立即作废。</p></div>
+    </div>
+
+    <h3>12.4 接口清单</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:80px">方法</th><th style="width:250px">路径</th><th>说明</th><th style="width:80px">需登录</th></tr></thead>
+      <tbody>
+        <tr><td>POST</td><td><code>/api/v1/auth/register</code></td><td>手机号 + 密码注册</td><td>否</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/auth/login/password</code></td><td>密码登录</td><td>否</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/auth/sms/send</code></td><td>发送验证码，<code>scene</code> = login / register / reset</td><td>否</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/auth/login/sms</code></td><td>验证码登录，未注册自动建号</td><td>否</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/auth/login/huawei</code></td><td>华为账号一键登录</td><td>否</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/auth/password/reset</code></td><td>验证码 + 新密码，重设后全端下线</td><td>否</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/auth/token/refresh</code></td><td>轮换刷新令牌</td><td>否</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/auth/logout</code></td><td>注销当前会话</td><td>是</td></tr>
+        <tr><td>GET</td><td><code>/api/v1/user/me</code></td><td>个人信息、套餐与配额</td><td>是</td></tr>
+        <tr><td>PATCH</td><td><code>/api/v1/user/profile</code></td><td>昵称、头像、学习目标</td><td>是</td></tr>
+        <tr><td>GET</td><td><code>/api/v1/sessions</code></td><td>登录设备列表</td><td>是</td></tr>
+        <tr><td>DELETE</td><td><code>/api/v1/sessions/{sid}</code></td><td>踢下线指定设备</td><td>是</td></tr>
+        <tr><td>DELETE</td><td><code>/api/v1/user/account</code></td><td>注销账号（30 天冷静期）</td><td>是</td></tr>
+      </tbody>
+    </table>
+
+    <h3>12.5 登录 / 注册时序</h3>
+    <div class="flow">
+      <div class="st"><div class="n">1</div><b>提交手机号</b><span>客户端校验<br>格式</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">2</div><b>发验证码</b><span>服务端限流<br>+ 防刷</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">3</div><b>校验并查用户</b><span>存在则登录<br>不存在则建号</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">4</div><b>签发双 Token</b><span>JWT + Refresh<br>写入会话</span></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="n">5</div><b>合并本地数据</b><span>游客生词与<br>进度上云</span></div>
+    </div>
+
+    <h3>12.6 安全策略</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:130px">风险</th><th>措施</th></tr></thead>
+      <tbody>
+        <tr><td>密码泄露</td><td>Argon2id 加盐哈希；强度校验；不存明文、不回显、不进日志</td></tr>
+        <tr><td>短信轰炸</td><td>单号 1 条/分钟、10 条/天；单 IP 20 条/小时；第 3 次起要求图形/行为验证；验证码 5 分钟过期，错 5 次作废</td></tr>
+        <tr><td>暴力破解</td><td>登录失败 5 次锁定 15 分钟（Redis 计数）；统一提示"手机号或密码错误"</td></tr>
+        <tr><td>撞库 / 枚举</td><td>注册与登录失败文案一致；设备指纹风控；敏感接口限流</td></tr>
+        <tr><td>Token 泄露</td><td>短有效期 + Refresh 轮换 + 复用检测强制下线</td></tr>
+        <tr><td>越权访问</td><td>所有查询强制按 <code>uid</code> 过滤；会话 <code>sid</code> 绑定设备</td></tr>
+        <tr><td>注销合规</td><td>注销申请后 30 天冷静期，到期物理删除或匿名化</td></tr>
+      </tbody>
+    </table>
+
+    <h3>12.7 接口示例</h3>
+    <pre class="code"><span class="c">POST /api/v1/auth/login/sms</span>
+{ "phone": "13800138000", "code": "824613", "deviceId": "d-9f2a", "deviceName": "Mate 60 Pro" }
+
+200 OK
+{
+  "code": 0,
+  "data": {
+    "accessToken": "eyJhbGciOiJSUzI1NiIs...",
+    "refreshToken": "rt_9f3c...",
+    "expiresIn": 1800,
+    "isNewUser": true,
+    "user": { "id": 10086, "nickname": "林同学", "plan": "free" }
+  }
+}
+
+<span class="c">// 错误示例：验证码错误或过期</span>
+{ "code": 10021, "message": "验证码错误或已过期", "data": null, "traceId": "t-7a1f" }</pre>
+  </section>
+
+  <!-- 13 数据同步 -->
+  <section id="s13">
+    <h2><span class="num">13</span>数据同步：离线优先 + 增量同步</h2>
+    <p class="lead">本地是唯一的数据来源，云端是备份与汇合点。任何一次学习都不等待网络，联网后按游标增量同步，冲突按规则合并。</p>
+
+    <h3>13.1 同步模型</h3>
+    <div class="grid2">
+      <div class="card"><h4>变更标记</h4><p>每张用户表加 <code>updated_at</code>（服务端时间）、<code>rev</code>（本地版本号）、<code>deleted_at</code>（软删墓碑）。</p></div>
+      <div class="card"><h4>游标</h4><p>客户端保存 <code>last_cursor</code>；拉取只返回游标之后的变更，新游标随响应返回。</p></div>
+      <div class="card"><h4>拉取</h4><p><code>GET /api/v1/sync/pull?cursor=...</code> 返回增量变更集，客户端按 <code>updated_at</code> 比较后落地。</p></div>
+      <div class="card"><h4>推送</h4><p><code>POST /api/v1/sync/push</code> 批量上传，单次 ≤ 200 条，gzip 压缩；返回每条合并结果。</p></div>
+    </div>
+
+    <h3>13.2 冲突合并规则</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:170px">数据</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td>生词 <code>hx_vocab</code></td><td>以 <code>(user_id, word_id)</code> 唯一；状态取 <code>updated_at</code> 较新者；<code>added_at</code> 取较早（保留第一次遇到的时间）；<code>ease_factor / interval_days / review_count / lapse_count</code> 用较新者</td></tr>
+        <tr><td>复习记录 <code>hx_review_log</code></td><td>只追加不修改，按客户端生成的 <code>client_uuid</code> 去重，天然无冲突</td></tr>
+        <tr><td>阅读进度 <code>hx_reading_progress</code></td><td>取 <code>progress_percent</code> 较大者，同时保留更近的 <code>paragraph_index</code></td></tr>
+        <tr><td>用户设置</td><td>以服务端为准，客户端只读覆盖</td></tr>
+        <tr><td>已删除数据</td><td>写 <code>deleted_at</code> 墓碑，30 天后物理清理</td></tr>
+      </tbody>
+    </table>
+
+    <h3>13.3 触发时机与失败处理</h3>
+    <div class="grid3">
+      <div class="card"><h4>触发时机</h4><p>登录后全量拉一次；之后回到前台、每 5 分钟、手动下拉，各触发一次增量同步。</p></div>
+      <div class="card"><h4>失败处理</h4><p>本地待同步队列持久化，指数退避 2s → 60s 重试；失败不阻塞任何本地功能。</p></div>
+      <div class="card"><h4>首次迁移</h4><p>游客升级为正式账号时，把本地生词、复习记录、进度一次性推送，服务端以游客 <code>deviceId</code> 合并。</p></div>
+    </div>
+
+    <pre class="code"><span class="c">POST /api/v1/sync/push</span>
+{
+  "deviceId": "d-9f2a",
+  "changes": [
+    { "table": "hx_vocab", "op": "upsert",
+      "data": { "clientUuid": "v-8c21", "wordId": 4127, "learnStatus": "learning",
+                "easeFactor": 2.5, "intervalDays": 3, "reviewCount": 2, "addedAt": 1797500000,
+                "updatedAt": 1797600000 } },
+    { "table": "hx_review_log", "op": "insert",
+      "data": { "clientUuid": "r-55a0", "wordId": 4127, "reviewGrade": 4, "reviewedAt": 1797600120 } }
+  ]
+}
+
+200 OK
+{ "code": 0, "data": { "cursor": "c-20261217-0031", "applied": 2, "conflicts": [] } }</pre>
+  </section>
+
+  <!-- 14 学习报表 -->
+  <section id="s14">
+    <h2><span class="num">14</span>学习报表：日 / 周 / 月 / 年</h2>
+    <p class="lead">四张报表共用一套指标口径：日报看今天，周报看趋势，月报看坚持，年报看成长。客户端本地聚合保证离线可看，服务端预聚合保证跨端一致与分享。</p>
+
+    <h3>14.1 指标口径</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:150px">指标</th><th>定义</th></tr></thead>
+      <tbody>
+        <tr><td>新学词数</td><td>周期内 <code>hx_vocab.added_at</code> 落入的记录数</td></tr>
+        <tr><td>复习次数</td><td>周期内 <code>hx_review_log</code> 的记录数</td></tr>
+        <tr><td>正确率</td><td><code>review_grade &gt;= 4</code> 的条数 ÷ 总条数（"模糊"记为未掌握）</td></tr>
+        <tr><td>掌握词数</td><td><code>learn_status = 'mastered'</code> 且 <code>mastered_at</code> 在周期内</td></tr>
+        <tr><td>学习时长</td><td>事件时长累加，单次事件封顶 2 分钟防挂机；跨天按 0 点切分</td></tr>
+        <tr><td>打卡天数</td><td>当日时长 ≥ 1 分钟，或复习次数 ≥ 5</td></tr>
+        <tr><td>连续天数</td><td>按本地时区自然日连续，断签即清零</td></tr>
+        <tr><td>阅读字数</td><td>文章字数 × 读完比例，按篇累计</td></tr>
+      </tbody>
+    </table>
+
+    <h3>14.2 四张报表的内容</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:70px">周期</th><th style="width:120px">周期键</th><th>核心内容</th><th style="width:170px">主要图表</th></tr></thead>
+      <tbody>
+        <tr><td><b>日报</b></td><td>2026-12-17</td><td>新学 / 复习 / 正确率 / 时长 / 目标达成率 / 与昨日对比 / 今日生词清单</td><td>进度环 + 对比条</td></tr>
+        <tr><td><b>周报</b></td><td>2026-W51</td><td>7 日趋势 / 打卡 6 天 / 最长连续 / 词根 TOP / 场景分布 / 本周生词 / 下周建议</td><td>柱状图 + 分布条</td></tr>
+        <tr><td><b>月报</b></td><td>2026-12</td><td>月热力图 / 词汇量增长曲线 / 新增 vs 掌握 / 月度词根榜 / 阅读篇数</td><td>热力图 + 折线图</td></tr>
+        <tr><td><b>年报</b></td><td>2026</td><td>总词数 / 总时长 / 最长连击 / 年度词根 / CEFR 词汇量估算 / 分享长图</td><td>封面卡片长图</td></tr>
+      </tbody>
+    </table>
+
+    <h3>14.3 生成与存储</h3>
+    <div class="grid2">
+      <div class="card"><h4>预聚合表</h4><p><code>hx_report_daily</code> / <code>hx_report_weekly</code> / <code>hx_report_monthly</code> / <code>hx_report_yearly</code>，唯一键 <code>(user_id, period_key)</code>，<code>payload_json</code> 用 MySQL 原生 JSON 列存整张报表快照。</p></div>
+      <div class="card"><h4>定时生成</h4><p>日报每日 00:05；周报周一 00:10；月报次月 1 日 00:20；年报 1 月 1 日 00:30。全部走 Quartz 定时任务（Java 原生）。</p></div>
+      <div class="card"><h4>懒填充</h4><p>查询时若报表不存在（新用户、漏跑任务），实时计算并写回，保证打开就有数据。</p></div>
+      <div class="card"><h4>可重算</h4><p>口径升级后可按 <code>period_key</code> 批量重算；客户端本地 <code>hx_daily_stat</code> 同样可重算。</p></div>
+    </div>
+
+    <h3>14.4 报表接口</h3>
+    <pre class="code"><span class="c">GET /api/v1/reports/summary?period=week&amp;date=2026-12-17</span>
+{
+  "code": 0,
+  "data": {
+    "period": "week",
+    "key": "2026-W51",
+    "range": ["2026-12-14", "2026-12-20"],
+    "overview": {
+      "newWords": 42, "reviews": 156, "accuracy": 0.88,
+      "minutes": 74, "days": 6, "streak": 12, "mastered": 18
+    },
+    "trend": [
+      { "date": "2026-12-14", "newWords": 8, "reviews": 22, "minutes": 12 },
+      { "date": "2026-12-15", "newWords": 6, "reviews": 18, "minutes": 9 }
+    ],
+    "topWords": [
+      { "wordId": 4127, "spelling": "retention", "reviews": 4, "mastered": true }
+    ],
+    "byRoot": [
+      { "root": "spect", "count": 12 }, { "root": "ten", "count": 9 }
+    ]
+  }
+}</pre>
+
+    <h3>14.5 年度报告</h3>
+    <p class="lead" style="margin-bottom:0">每年 12 月下旬预生成，次年 1 月 1 日开放。内容包含全年总词数、总学习时长、最长连续打卡、年度词根 TOP10、CEFR 词汇量估算，以及一张可在客户端用 Canvas 绘制并分享的长图；长图只在本地生成，不上传图片。</p>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <h2><span class="num">15</span>排期、验收与风险</h2>
+    <h3>10 周 MVP 排期</h3>
+    <div class="road">
+      <div class="ph"><div class="w">W1</div><b>工程骨架与数据层</b><span>建工程、词库 JSON 结构定稿、RDB 建表与导入、词条检索跑通</span></div>
+      <div class="ph"><div class="w">W2</div><b>今日页 + 生词本</b><span>首页仪表盘、生词本列表与筛选、单词详情页</span></div>
+      <div class="ph"><div class="w">W3</div><b>阅读器 + 查词浮层</b><span>正文排版、点词查词、生词高亮、阅读进度</span></div>
+      <div class="ph"><div class="w">W4</div><b>发音与词根</b><span>P0–P3 音源管线、真人录音包、阿里云 NLS 口语评测接入与 AccessToken 配置页、词根列表与放射详情</span></div>
+      <div class="ph"><div class="w">W5</div><b>复习闭环</b><span>SM-2 调度、闪卡界面、每日任务与提醒</span></div>
+      <div class="ph"><div class="w">W6</div><b>场景词表 + 统计</b><span>12 场景词表、打卡日历、学习曲线</span></div>
+      <div class="ph"><div class="w">W7</div><b>AI 服务端网关与额度</b><span>AiController + Spring AI 适配器、运营后台模型管理、Key 密文存储、额度校验与扣减、SSE 透传</span></div>
+      <div class="ph"><div class="w">W8</div><b>AI 生成文章</b><span>Prompt 与流式渲染、本地标注入库；Java 服务端自 W7 起并行搭 Spring Boot 账号与同步骨架</span></div>
+      <div class="ph"><div class="w">W9</div><b>账号、认证与同步</b><span>注册 / 密码 / 短信 / 找回、华为账号一键登录、双 Token 会话、SyncEngine 增量同步与冲突合并</span></div>
+      <div class="ph"><div class="w">W10</div><b>学习报表与上架</b><span>日 / 周 / 月 / 年报表聚合与页面、分享长图、服务卡片、性能与隐私合规审核</span></div>
+    </div>
+
+    <h3>验收标准</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:180px">指标</th><th>目标值</th></tr></thead>
+      <tbody>
+        <tr><td>查词响应</td><td>点词到浮层出现 ≤ 120ms（冷启动后）</td></tr>
+        <tr><td>发音首响</td><td>真人录音 / 缓存 ≤ 50ms；云端合成 ≤ 600ms；系统兜底 ≤ 100ms</td></tr>
+        <tr><td>AI 首字延迟</td><td>流式生成首个词返回 ≤ 2s（正常网络）</td></tr>
+        <tr><td>AI 文章可用</td><td>800 词文章从提交到可阅读 ≤ 15s，超纲词标注可用</td></tr>
+        <tr><td>词库导入</td><td>8000 词首启导入 ≤ 3s，且不阻塞首屏</td></tr>
+        <tr><td>启动性能</td><td>冷启动首帧 ≤ 1.2s</td></tr>
+        <tr><td>包体积</td><td>安装包 ≤ 25MB（词库随包体压缩）</td></tr>
+        <tr><td>稳定性</td><td>核心页面无崩溃，复习数据 100% 落库不丢失</td></tr>
+        <tr><td>短信验证码</td><td>到达率 ≥ 98%，端到端 ≤ 10s；单号与单 IP 限流生效</td></tr>
+        <tr><td>增量同步</td><td>1000 条变更往返 ≤ 2s；断网重连后 1 分钟内自动补齐，无重复无丢失</td></tr>
+        <tr><td>报表</td><td>日报 / 周报接口 P95 ≤ 300ms；云端报表与本地聚合数值一致率 100%</td></tr>
+      </tbody>
+    </table>
+
+    <h3>风险与应对</h3>
+    <div class="grid2">
+      <div class="card"><h4>词库版权</h4><p>释义与例句自建或采用可商用开源词典数据，词库单独标注许可协议，避免直接抓取商业词典。</p></div>
+      <div class="card"><h4>TTS 音色依赖系统</h4><p>英音音色在部分机型上不可用，需做降级：检测失败回落到美音，并在设置页给出提示。</p></div>
+      <div class="card"><h4>词形还原准确率</h4><p>规则还原覆盖约 85%，剩余长尾通过词库中 <code>lemma</code> 字段反查兜底；未命中时不展示浮层而是提示"加入生词本"。</p></div>
+      <div class="card"><h4>用户留存</h4><p>靠服务卡片每日一词 + 复习提醒拉起，首周重点看"次日复习完成率"。</p></div>
+      <div class="card"><h4>Key 安全与额度</h4><p>Key 加密存储、不进日志；用量表监控异常调用，可设本月额度上限，超限即停 AI 请求。</p></div>
+      <div class="card"><h4>模型输出不稳定</h4><p>文章只取纯文本、释义本地反查；JSON 解析失败重试 1 次；全部失败回退本地文章库。</p></div>
+      <div class="card"><h4>短信成本与刷接口</h4><p>阿里云短信为主通道：三级限流（单号 / 单 IP / 全局）+ 图形验证 + 阿里云控制台配额预警；<code>SmsProvider</code> 抽象保留，必要时可快速切备用通道。</p></div>
+      <div class="card"><h4>个人信息合规</h4><p>最小化采集（仅手机号），隐私政策与用户协议首次启动弹窗确认；提供数据导出与注销入口，满足个人信息保护法要求。</p></div>
+    </div>
+  </section>
+
+  <!-- 附录 A -->
+  <section id="sA">
+    <h2><span class="num">附录A</span>内容获取与生产：词库 / 录音 / 文章</h2>
+    <p class="lead">内容是这个产品最大的非代码工作量，也是版权风险最集中的地方。原则只有一条：<b>只用许可证清晰、可商用或自有的内容</b>，不抓取商业词典、教材与媒体语料。</p>
+
+    <h3>A.1 词库：以 ECDICT 为底座自建</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:150px">来源</th><th style="width:110px">许可证</th><th>可取什么</th><th style="width:180px">但要注意</th></tr></thead>
+      <tbody>
+        <tr><td><b>ECDICT</b>（skywind3000，约 77 万词条）</td><td>MIT</td><td>word / phonetic / translation / pos / collins / oxford / tag（zk·gk·cet4·cet6·ky·toefl·ielts·gre）/ bnc / frq / exchange（词形变化，含 lemma）</td><td>音标以英式为主；例句与音频列官方标"待补"；MIT 须随包保留版权声明</td></tr>
+        <tr><td>CMU Pronouncing Dictionary</td><td>BSD 类</td><td>美式音素序列，可推导美式音标、<code>syllables</code> 音节划分与 <code>stress_position</code> 重音位置</td><td>偏美音，与英式音标分开存</td></tr>
+        <tr><td>DictionaryData（教材词表）</td><td>Apache-2.0</td><td>人教版等教材单元词表，可做分学段 / 分单元筛选标签</td><td>体量小，只作补充</td></tr>
+        <tr><td>自建词根库</td><td>自有</td><td>130 条词根 / 前缀 / 后缀、释义、故事、例词，人工校订 <code>hx_word_root.morpheme_meaning</code></td><td>AI 只出初稿，必须人工校对</td></tr>
+        <tr><td><b>禁用来源</b></td><td>—</td><td>有道 / 海词 / 欧路等商业词典，及网上爬取的各类"中高考词库"</td><td>侵权风险高，一律不用</td></tr>
+      </tbody>
+    </table>
+    <p class="lead" style="margin-top:12px"><b>筛选与加工</b>：按 bnc / frq 词频 + 考试标签从 ECDICT 取 8000 词作 <code>hx_word</code> 主体；CEFR 等级按词频区间 + 标签映射表（A1–C2）计算后人工抽检；词形还原用 <code>exchange</code> 的 <code>lemma</code> 导出 lemma 表；例句优先用 Tatoeba（CC-BY）或自建审校例句，AI 例句仅作候选；最后产出 <code>words.json / roots.json / scenes.json</code>，构建脚本校验字段完整性与 hash 后发版。</p>
+
+    <h3>A.2 录音：真人优先，TTS 只做在线缓存</h3>
+    <div class="grid2">
+      <div class="card"><h4>P0 真人录音包（Top3000 词 × 英 / 美双口音）</h4><p>自录或外包专业播音员并签买断授权；单词读一遍、例句整句读。规格：44.1kHz 单声道 m4a（64kbps），响度 −16 LUFS，命名 <code>{word}_{en-GB|en-US}.m4a</code>；每 500 词一包 + <code>manifest.json</code>（包版本、词表、md5）上传 OSS，App 按需下载。</p></div>
+      <div class="card"><h4>云端 TTS：只做在线合成与本地缓存</h4><p>阿里云 NLS 2.0 语音合成、百炼 CosyVoice、腾讯云 TTS，按 <code>md5(text + voice + engine)</code> 缓存到沙箱，<b>不打包进安装包分发</b>。各家条款对离线再分发限制不同，未确认前不把 TTS 音频做成下载包。</p></div>
+      <div class="card"><h4>成本量级</h4><p>3000 词 × 2 口音 = 6000 条，按条外包约 0.5–1.5 元/条；例句只录常用 500 句。首版可先录 Top 500 词，其余走 P2 / P3，按下载量逐包补录。</p></div>
+      <div class="card"><h4>合规归档</h4><p>录音授权书、配音员知情同意书逐份留存；许可声明随 App「关于」页展示；不使用任何背景音乐。</p></div>
+    </div>
+
+    <h3>A.3 文章：四条来源，按成本从低到高</h3>
+    <table class="tbl">
+      <thead><tr><th style="width:170px">来源</th><th>做法</th><th style="width:140px">版权状态</th><th style="width:80px">建议占比</th></tr></thead>
+      <tbody>
+        <tr><td><b>AI 批量生成 + 人工审校</b></td><td>服务端离线任务按 CEFR / 主题 / 字数批量生成，人工抽审后入库为公共文章（<code>article_source='preset'</code>），再走本地词库超纲词校验</td><td>自有，可商用</td><td>60%</td></tr>
+        <tr><td><b>原创约稿</b></td><td>请英语作者按分级大纲写短文，买断或独家授权</td><td>自有</td><td>15%</td></tr>
+        <tr><td><b>公版作品改写</b></td><td>Project Gutenberg 中版权已到期的短篇或选段，改写为现代英语并分级</td><td>公版（保留出处）</td><td>15%</td></tr>
+        <tr><td><b>开放许可内容</b></td><td>Simple English Wikipedia、OpenStax 等 CC 协议文本，按协议署名并标注来源链接</td><td>CC-BY / CC-BY-SA</td><td>10%</td></tr>
+        <tr><td><b>禁用</b></td><td>新概念、VOA / BBC 现刊、教材与教辅原文、任何未授权报刊</td><td>侵权高危</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p class="lead" style="margin-top:12px"><b>生产流水线</b>：选题池 → 生成 / 采集 → CEFR 与超纲词检测（<code>hx_word</code> 反查）→ 敏感词过滤 → 人工审校 → 打标（主题 / 场景 / 难度 / 字数）→ 入库 <code>hx_article</code> → 随内容包版本发布。用户自己导入的 txt / epub 只存本地个人库，<code>article_source='user'</code>，不进入公共内容池、不走云端下发。</p>
+    <div class="quote">一句话：<b>词库用 ECDICT（MIT）打底、录音自己买断、文章六成靠 AI 加人工审校</b>。三样内容都能在两周内拉起一个可用小样本（200 词 + 50 条录音 + 20 篇文章）先跑通产品，再按周补量。</div>
+  </section>
+
+  <footer>
+    <span>慧英语 HuiEnglish · HarmonyOS 英语学习应用方案 v1.7（JDK 17 · 阿里云短信 · 包名 com.hx.huixienglish · 服务端 AI + 额度 · 华为一键登录 · 阿里云 NLS 口语评测）</span>
+    <span>技术栈：HarmonyOS NEXT · ArkTS · ArkUI · relationalStore · Account Kit · 阿里云 NLS 2.0 ｜ 服务端 Java 17 · Spring Boot 3 · MySQL 8.0 · Redis 7 · 阿里云短信 ｜ 包名 com.hx.huixienglish ｜ 数据表前缀 hx_</span>
+  </footer>
+</div>
+</body>
+</html>
