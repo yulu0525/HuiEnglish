@@ -262,7 +262,7 @@ export interface SyncPushResponse {
  * 所有业务接口返回 { code, message, data, traceId }，code == 0 为成功。
  */
 export class ApiClient {
-  static baseUrl: string = 'http://192.168.1.95:8080';
+  static baseUrl: string = 'http://english.huixinet.com:8601'; //http://192.168.1.95:8080';
   private static accessToken: string = '';
   private static refreshToken: string = '';
   private static userId: number = 0;
