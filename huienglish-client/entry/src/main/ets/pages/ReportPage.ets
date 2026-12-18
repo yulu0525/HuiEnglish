@@ -538,6 +538,13 @@ struct ReportPage {
               }
               .width('100%')
 
+              Row({ space: 10 }) {
+                this.Metric('技巧阅读(条)', `${this.pNum(this.cloud!.tipReadCount)}`, C_TEAL)
+                this.Metric('造句批改(次)', `${this.pNum(this.cloud!.practiceCount)}`, C_AMBER)
+                this.Metric('造句达标(次)', `${this.pNum(this.cloud!.practiceCorrectCount)}`, C_PRIMARY)
+              }
+              .width('100%')
+
               Text(`AI 联想 ${this.pNum(this.cloud!.aiAssocCount)} 次 · AI 场景词 ${this.pNum(this.cloud!.aiSceneCount)} 个`
                 + ` · AI 调用 ${this.pNum(this.cloud!.aiCallCount)} 次`
                 + ` · 消耗 ${this.pNum(this.cloud!.aiTokenCount)} tokens`)

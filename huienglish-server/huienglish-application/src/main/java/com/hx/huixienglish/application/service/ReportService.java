@@ -128,6 +128,9 @@ public class ReportService {
         int syncedAiExampleCount = 0;
         int syncedAiArticleCount = 0;
         int syncedAiTranslateCount = 0;
+        int syncedTipReadCount = 0;
+        int syncedPracticeCount = 0;
+        int syncedPracticeCorrectCount = 0;
         List<ReportDtos.DailyPoint> dailyPoints = new ArrayList<>();
         int activeDayCount = 0;
         int checkInDayCount = 0;
@@ -152,6 +155,9 @@ public class ReportService {
                 syncedAiExampleCount += nvl(s.getAiExampleCount());
                 syncedAiArticleCount += nvl(s.getAiArticleCount());
                 syncedAiTranslateCount += nvl(s.getTranslateCount());
+                syncedTipReadCount += nvl(s.getTipReadCount());
+                syncedPracticeCount += nvl(s.getPracticeCount());
+                syncedPracticeCorrectCount += nvl(s.getPracticeCorrectCount());
             }
             cursor = cursor.plusDays(1);
         }
@@ -215,6 +221,17 @@ public class ReportService {
                         + "WHERE user_id = ? AND is_ok = 1 AND created_at >= ? AND created_at < ?",
                 userId, rangeStart, rangeEndExclusive);
 
+        // 一期学以致用：技巧阅读计入日报同步值；AI 造句批改以服务端记录为准，日报同步计数兜底
+        int practiceRecordCount = queryInt(
+                "SELECT COUNT(*) FROM hx_practice_record WHERE user_id = ? "
+                        + "AND created_at >= ? AND created_at < ?", userId, rangeStart, rangeEndExclusive);
+        int practiceRecordPassedCount = queryInt(
+                "SELECT COUNT(*) FROM hx_practice_record WHERE user_id = ? AND passed = 1 "
+                        + "AND created_at >= ? AND created_at < ?", userId, rangeStart, rangeEndExclusive);
+        int tipReadCount = syncedTipReadCount;
+        int practiceCount = Math.max(practiceRecordCount, syncedPracticeCount);
+        int practiceCorrectCount = Math.max(practiceRecordPassedCount, syncedPracticeCorrectCount);
+
         // 客户端同步的 AI 行为计数为兜底：服务端流水更全时取较大值，避免历史/离线同步数据缺失
         aiExampleCount = Math.max(aiExampleCount, syncedAiExampleCount);
         aiArticleCount = Math.max(aiArticleCount, syncedAiArticleCount);
@@ -230,9 +247,14 @@ public class ReportService {
                     "生成文章 " + aiArticleCount + " 篇 · 例句 " + aiExampleCount + " 条 · 翻译 "
                             + aiTranslateCount + " 次 · 联想 " + aiAssocCount + " 词 · 场景词 " + aiSceneCount + " 个"));
         }
+        if (tipReadCount > 0 || practiceCount > 0) {
+            highlights.add(highlight("usage_practice", "学以致用",
+                    "阅读技巧 " + tipReadCount + " 条 · AI 造句批改 " + practiceCount + " 次（达标 "
+                            + practiceCorrectCount + " 次）"));
+        }
 
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("payloadVersion", 6);
+        payload.put("payloadVersion", 7);
         payload.put("period", period);
         payload.put("periodKey", range.periodKey());
         payload.put("startDate", start.toString());
@@ -257,6 +279,9 @@ public class ReportService {
         payload.put("aiSceneCount", aiSceneCount);
         payload.put("aiCallCount", aiCallCount);
         payload.put("aiTokenCount", aiTokenCount);
+        payload.put("tipReadCount", tipReadCount);
+        payload.put("practiceCount", practiceCount);
+        payload.put("practiceCorrectCount", practiceCorrectCount);
         payload.put("daily", dailyPoints);
         payload.put("highlights", highlights);
         payload.put("suggestions", buildSuggestions(reviewWordCount, correctRate, newWordCount == null ? 0 : newWordCount.intValue(),
@@ -333,7 +358,7 @@ public class ReportService {
     /** 快照结构版本：旧版缓存（无 AI 指标 / 未回填例句条数）直接丢弃并重算 */
     private static boolean isCurrentPayload(Map<String, Object> payload) {
         Object v = payload.get("payloadVersion");
-        return v instanceof Number && ((Number) v).intValue() >= 6;
+        return v instanceof Number && ((Number) v).intValue() >= 7;
     }
 
     private int queryInt(String sql, Object... args) {

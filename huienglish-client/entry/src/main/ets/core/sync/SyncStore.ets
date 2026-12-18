@@ -63,6 +63,9 @@ interface DailySyncData {
   aiExampleCount: number;
   aiArticleCount: number;
   translateCount: number;
+  tipReadCount: number;
+  practiceCount: number;
+  practiceCorrectCount: number;
   updatedAt: number;
 }
 
@@ -104,6 +107,9 @@ interface DailyPullData {
   aiExampleCount?: number;
   aiArticleCount?: number;
   translateCount?: number;
+  tipReadCount?: number;
+  practiceCount?: number;
+  practiceCorrectCount?: number;
   updatedAt?: number | null;
 }
 
@@ -263,6 +269,9 @@ export class SyncStore {
           aiExampleCount: rs.getLong(rs.getColumnIndex('ai_example_count')),
           aiArticleCount: rs.getLong(rs.getColumnIndex('ai_article_count')),
           translateCount: rs.getLong(rs.getColumnIndex('translate_count')),
+          tipReadCount: rs.getLong(rs.getColumnIndex('tip_read_count')),
+          practiceCount: rs.getLong(rs.getColumnIndex('practice_count')),
+          practiceCorrectCount: rs.getLong(rs.getColumnIndex('practice_correct_count')),
           updatedAt: rs.getLong(rs.getColumnIndex('updated_at'))
         };
         batch.push({ table: TABLE_DAILY, op: 'upsert', data: data });
@@ -436,6 +445,9 @@ export class SyncStore {
     let lExamples: number = 0;
     let lArticles: number = 0;
     let lTranslate: number = 0;
+    let lTipRead: number = 0;
+    let lPractice: number = 0;
+    let lPracticeCorrect: number = 0;
     if (rs.goToNextRow()) {
       exists = true;
       localDirty = rs.getLong(rs.getColumnIndex('dirty'));
@@ -448,6 +460,9 @@ export class SyncStore {
       lExamples = rs.getLong(rs.getColumnIndex('ai_example_count'));
       lArticles = rs.getLong(rs.getColumnIndex('ai_article_count'));
       lTranslate = rs.getLong(rs.getColumnIndex('translate_count'));
+      lTipRead = rs.getLong(rs.getColumnIndex('tip_read_count'));
+      lPractice = rs.getLong(rs.getColumnIndex('practice_count'));
+      lPracticeCorrect = rs.getLong(rs.getColumnIndex('practice_correct_count'));
     }
     rs.close();
     if (exists && localDirty === 1 && localUpdated > incomingUpdated) {
@@ -461,19 +476,26 @@ export class SyncStore {
     const examples: number = Math.max(lExamples, SyncStore.num(data.aiExampleCount, 0));
     const articles: number = Math.max(lArticles, SyncStore.num(data.aiArticleCount, 0));
     const translates: number = Math.max(lTranslate, SyncStore.num(data.translateCount, 0));
+    const tipReads: number = Math.max(lTipRead, SyncStore.num(data.tipReadCount, 0));
+    const practices: number = Math.max(lPractice, SyncStore.num(data.practiceCount, 0));
+    const practiceCorrects: number = Math.max(lPracticeCorrect, SyncStore.num(data.practiceCorrectCount, 0));
     const updatedAt: number = Math.max(localUpdated, incomingUpdated);
     if (exists) {
       await store.executeSql(
         `UPDATE hx_daily_stat SET new_word_count = ?, review_word_count = ?, correct_word_count = ?,
           duration_seconds = ?, word_click_count = ?, ai_example_count = ?, ai_article_count = ?,
-          translate_count = ?, updated_at = ?, dirty = 0 WHERE stat_date = ?`,
-        [newCnt, reviewCnt, correctCnt, duration, clicks, examples, articles, translates, updatedAt, statDate]);
+          translate_count = ?, tip_read_count = ?, practice_count = ?, practice_correct_count = ?,
+          updated_at = ?, dirty = 0 WHERE stat_date = ?`,
+        [newCnt, reviewCnt, correctCnt, duration, clicks, examples, articles, translates,
+          tipReads, practices, practiceCorrects, updatedAt, statDate]);
     } else {
       await store.executeSql(
         `INSERT INTO hx_daily_stat (stat_date, new_word_count, review_word_count, correct_word_count,
-          duration_seconds, word_click_count, ai_example_count, ai_article_count, translate_count, updated_at, dirty)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
-        [statDate, newCnt, reviewCnt, correctCnt, duration, clicks, examples, articles, translates, updatedAt]);
+          duration_seconds, word_click_count, ai_example_count, ai_article_count, translate_count,
+          tip_read_count, practice_count, practice_correct_count, updated_at, dirty)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+        [statDate, newCnt, reviewCnt, correctCnt, duration, clicks, examples, articles, translates,
+          tipReads, practices, practiceCorrects, updatedAt]);
     }
   }
 

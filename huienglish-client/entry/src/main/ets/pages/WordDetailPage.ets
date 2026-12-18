@@ -31,6 +31,13 @@ interface WordDetailParams {
   source?: string;
 }
 
+interface PracticeNavParams {
+  word: string;
+  wordId: number;
+  gloss: string;
+  sceneKey: string;
+}
+
 /** 例句分词：display 保留原样（含标点），word 为去标点后的查词词形（空串表示纯标点/空白） */
 interface ExampleToken {
   display: string;
@@ -1030,6 +1037,23 @@ struct WordDetailPage {
             .backgroundColor(C_CARD)
             .borderRadius(16)
             .border({ width: 1, color: C_LINE })
+
+            Button('✍️ 用它造句 · AI 批改')
+              .width('100%')
+              .height(46)
+              .fontSize(15)
+              .backgroundColor('#F7E7D2')
+              .fontColor(C_AMBER)
+              .margin({ top: 4, bottom: 8 })
+              .onClick(() => {
+                const params: PracticeNavParams = {
+                  word: this.word!.spelling,
+                  wordId: this.word!.id,
+                  gloss: this.word!.meaningZh,
+                  sceneKey: ''
+                };
+                router.pushUrl({ url: 'pages/PracticePage', params: params });
+              })
 
             Button(this.added ? '已在生词本 · 再点更新' : '加入生词本')
               .width('100%')

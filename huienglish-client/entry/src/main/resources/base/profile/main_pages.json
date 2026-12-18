@@ -8,6 +8,8 @@
     "pages/AiArticlePage",
     "pages/CetListPage",
     "pages/WordDetailPage",
-    "pages/ScenePage"
+    "pages/ScenePage",
+    "pages/TipsPage",
+    "pages/PracticePage"
   ]
 }

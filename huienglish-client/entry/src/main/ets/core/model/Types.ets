@@ -83,6 +83,12 @@ export interface DailyStatRow {
   aiArticleCount: number;
   /** 全文翻译次数（新生成） */
   translateCount: number;
+  /** 阅读英语使用技巧条数 */
+  tipReadCount: number;
+  /** AI 造句批改次数 */
+  practiceCount: number;
+  /** AI 造句批改达标次数（score >= 3） */
+  practiceCorrectCount: number;
 }
 
 export interface LoginResult {

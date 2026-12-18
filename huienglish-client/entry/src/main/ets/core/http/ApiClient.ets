@@ -101,6 +101,10 @@ export interface ReportPayload {
   aiSceneCount?: number;
   aiCallCount?: number;
   aiTokenCount?: number;
+  /** 一期：阅读技巧条数 / AI 造句批改次数 / 达标次数 */
+  tipReadCount?: number;
+  practiceCount?: number;
+  practiceCorrectCount?: number;
   highlights?: ReportHighlight[];
 }
 
@@ -221,6 +225,92 @@ export interface SceneWordsResult {
   desc: string;
   groups: SceneGroup[];
   cached: boolean;
+}
+
+/** 英语使用技巧：一句话原则 + 正误对比 + 例句 + 30 秒微练习 */
+export interface TipExample {
+  en: string;
+  zh: string;
+}
+
+export interface TipDrill {
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explain: string;
+}
+
+export interface TipItem {
+  id: number;
+  domain: string;
+  domainLabel: string;
+  level: string;
+  title: string;
+  principle: string;
+  wrong: string;
+  right: string;
+  explanation: string;
+  examples: TipExample[];
+  drill: TipDrill | null;
+  sceneKey: string;
+  read: boolean;
+  mastered: boolean;
+}
+
+export interface TipListResult {
+  items: TipItem[];
+  nextCursor: number | null;
+  hasMore: boolean;
+}
+
+export interface TipDailyResult {
+  date: string;
+  item: TipItem;
+}
+
+export interface TipReadResult {
+  tipId: number;
+  firstRead: boolean;
+  readCount: number;
+  mastered: boolean;
+}
+
+export interface TipDrillResult {
+  tipId: number;
+  correct: boolean;
+  answerIndex: number;
+  explain: string;
+  mastered: boolean;
+}
+
+interface TipDrillRequest {
+  selectedIndex: number;
+}
+
+/** AI 造句批改 */
+export interface PracticeEvaluateRequest {
+  word: string;
+  gloss: string;
+  sceneKey: string;
+  sentence: string;
+}
+
+export interface PracticeIssue {
+  type: string;
+  span: string;
+  suggestion: string;
+  note: string;
+}
+
+export interface PracticeEvaluateResult {
+  recordId: number | null;
+  usedWord: boolean;
+  intentOk: boolean;
+  score: number;
+  passed: boolean;
+  betterVersion: string;
+  comment: string;
+  issues: PracticeIssue[];
 }
 
 /** 同步：服务端变更项（table 为 hx_vocab / hx_review_log / hx_daily_stat 等） */
@@ -531,6 +621,43 @@ export class ApiClient {
     const flag: string = refresh ? '?refresh=true' : '';
     return ApiClient.request<SceneWordsResult>(http.RequestMethod.GET,
       `/api/v1/scenes/${encoded}/words${flag}`, null);
+  }
+
+  /** 英语使用技巧列表：按分类 / 水平筛选，cursor 为上一页最后一条 id */
+  static async getTips(domain: string, level: string, cursor: number, limit: number): Promise<TipListResult> {
+    let query: string = `?limit=${limit}`;
+    if (domain.length > 0) {
+      query += `&domain=${encodeURIComponent(domain)}`;
+    }
+    if (level.length > 0) {
+      query += `&level=${encodeURIComponent(level)}`;
+    }
+    if (cursor > 0) {
+      query += `&cursor=${cursor}`;
+    }
+    return ApiClient.request<TipListResult>(http.RequestMethod.GET, `/api/v1/tips${query}`, null);
+  }
+
+  /** 每日技巧：全站按日期轮换一条 */
+  static async getDailyTip(): Promise<TipDailyResult> {
+    return ApiClient.request<TipDailyResult>(http.RequestMethod.GET, '/api/v1/tips/daily', null);
+  }
+
+  /** 标记技巧已读：firstRead=true 表示首次阅读，客户端据此累计日报 tipReadCount */
+  static async markTipRead(id: number): Promise<TipReadResult> {
+    const body: EmptyRequest = {};
+    return ApiClient.request<TipReadResult>(http.RequestMethod.POST, `/api/v1/tips/${id}/read`, body);
+  }
+
+  /** 提交 30 秒微练习答案 */
+  static async submitTipDrill(id: number, selectedIndex: number): Promise<TipDrillResult> {
+    const body: TipDrillRequest = { selectedIndex: selectedIndex };
+    return ApiClient.request<TipDrillResult>(http.RequestMethod.POST, `/api/v1/tips/${id}/drill`, body);
+  }
+
+  /** AI 造句批改：非流式返回结构化评分、问题清单与更地道版本 */
+  static async evaluatePractice(req: PracticeEvaluateRequest): Promise<PracticeEvaluateResult> {
+    return ApiClient.request<PracticeEvaluateResult>(http.RequestMethod.POST, '/api/v1/practice/evaluate', req);
   }
 
   /** 增量拉取云端学习数据（生词 / 复习流水 / 日报），按游标分页 */

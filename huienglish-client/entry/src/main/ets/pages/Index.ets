@@ -4,7 +4,7 @@ import { preferences } from '@kit.ArkData';
 import { DictStore } from '../core/dict/DictStore';
 import { VocabStore } from '../core/db/VocabStore';
 import { Pronouncer } from '../core/speech/Pronouncer';
-import { ApiClient, ArticleSummary, ArticleUpdateRequest } from '../core/http/ApiClient';
+import { ApiClient, ArticleSummary, ArticleUpdateRequest, TipItem } from '../core/http/ApiClient';
 import { SyncStore } from '../core/sync/SyncStore';
 import { DailyStatRow, Sm2Result, VocabStats, VocabView, WordEntry } from '../core/model/Types';
 
@@ -35,7 +35,8 @@ struct Index {
   @State stats: VocabStats = { total: 0, learning: 0, mastered: 0, dueToday: 0 };
   @State todayStat: DailyStatRow = {
     statDate: '', newWordCount: 0, reviewWordCount: 0, correctWordCount: 0, durationSeconds: 0,
-    wordClickCount: 0, aiExampleCount: 0, aiArticleCount: 0, translateCount: 0
+    wordClickCount: 0, aiExampleCount: 0, aiArticleCount: 0, translateCount: 0,
+    tipReadCount: 0, practiceCount: 0, practiceCorrectCount: 0
   };
   @State vocabList: VocabView[] = [];
   @State searchText: string = '';
@@ -43,6 +44,7 @@ struct Index {
   @State searchMiss: boolean = false;
   @State loggedIn: boolean = false;
   @State userLabel: string = '';
+  @State dailyTip: TipItem | null = null;
   @State articles: ArticleSummary[] = [];
   @State articlesLoading: boolean = false;
   @State articleError: string = '';
@@ -115,6 +117,7 @@ struct Index {
     this.syncLoginState();
     this.refreshLocal();
     this.loadArticles();
+    this.loadDailyTip();
     if (ApiClient.isLoggedIn() && this.ctx !== null) {
       SyncStore.syncSoon(this.ctx).then(() => {
         this.refreshLocal();
@@ -206,8 +209,24 @@ struct Index {
 
   private async logout(): Promise<void> {
     await ApiClient.logout();
+    this.dailyTip = null;
     this.syncLoginState();
     promptAction.showToast({ message: '已退出登录' });
+  }
+
+  /** 首页「今日技巧」：登录后拉取当日一条技巧；未登录或失败时展示入口介绍 */
+  private async loadDailyTip(): Promise<void> {
+    if (!ApiClient.isLoggedIn()) {
+      this.dailyTip = null;
+      return;
+    }
+    try {
+      const res = await ApiClient.getDailyTip();
+      this.dailyTip = res.item !== undefined && res.item !== null ? res.item : null;
+    } catch (e) {
+      const err: Error = e as Error;
+      console.warn(`loadDailyTip failed: ${err.message}`);
+    }
   }
 
   build() {
@@ -479,6 +498,89 @@ struct Index {
         .border({ width: 1, color: C_LINE })
         .onClick(() => {
           router.pushUrl({ url: 'pages/ScenePage' });
+        })
+
+        Column({ space: 6 }) {
+          Row({ space: 8 }) {
+            Text('今日技巧')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(C_INK)
+            if (this.dailyTip !== null) {
+              Text(`${this.dailyTip!.domainLabel} · ${this.dailyTip!.level}`)
+                .fontSize(10)
+                .fontColor(C_AMBER)
+                .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+                .backgroundColor('#F7E7D2')
+                .borderRadius(8)
+            }
+            Blank()
+            Text('全部技巧 ›')
+              .fontSize(12)
+              .fontColor(C_PRIMARY)
+          }
+          .width('100%')
+
+          if (this.dailyTip !== null) {
+            Text(this.dailyTip!.title)
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(C_INK)
+              .width('100%')
+            Text(`❌ ${this.dailyTip!.wrong}`)
+              .fontSize(12)
+              .lineHeight(18)
+              .fontColor('#9B3B2E')
+              .width('100%')
+            Text(`✅ ${this.dailyTip!.right}`)
+              .fontSize(12)
+              .lineHeight(18)
+              .fontColor(C_PRIMARY)
+              .fontWeight(FontWeight.Medium)
+              .width('100%')
+          } else {
+            Text('60 条人工审校的英语使用技巧：词汇搭配、语法避坑、写作、口语、阅读、应试与跨文化，每天 30 秒学一条。')
+              .fontSize(12)
+              .lineHeight(18)
+              .fontColor(C_SUB)
+              .width('100%')
+          }
+        }
+        .width('100%')
+        .padding(14)
+        .backgroundColor(C_CARD)
+        .borderRadius(14)
+        .border({ width: 1, color: C_LINE })
+        .onClick(() => {
+          router.pushUrl({ url: 'pages/TipsPage' });
+        })
+
+        Column({ space: 4 }) {
+          Row({ space: 8 }) {
+            Text('AI 造句批改')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(C_INK)
+            Blank()
+            Text('用刚学的词写一句 ›')
+              .fontSize(12)
+              .fontColor(C_PRIMARY)
+          }
+          .width('100%')
+
+          Text('写一个英文句子，AI 逐项检查语法、搭配、用词与语体，给出评分和更地道的版本')
+            .fontSize(12)
+            .lineHeight(18)
+            .fontColor(C_SUB)
+            .width('100%')
+        }
+        .width('100%')
+        .padding(14)
+        .backgroundColor(C_CARD)
+        .borderRadius(14)
+        .border({ width: 1, color: C_LINE })
+        .onClick(() => {
+          router.pushUrl({ url: 'pages/PracticePage' });
         })
 
         Text('')

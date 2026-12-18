@@ -201,7 +201,10 @@ export class VocabStore {
         wordClickCount: rs.getLong(rs.getColumnIndex('word_click_count')),
         aiExampleCount: rs.getLong(rs.getColumnIndex('ai_example_count')),
         aiArticleCount: rs.getLong(rs.getColumnIndex('ai_article_count')),
-        translateCount: rs.getLong(rs.getColumnIndex('translate_count'))
+        translateCount: rs.getLong(rs.getColumnIndex('translate_count')),
+        tipReadCount: rs.getLong(rs.getColumnIndex('tip_read_count')),
+        practiceCount: rs.getLong(rs.getColumnIndex('practice_count')),
+        practiceCorrectCount: rs.getLong(rs.getColumnIndex('practice_correct_count'))
       });
     }
     rs.close();
@@ -215,7 +218,8 @@ export class VocabStore {
     }
     return {
       statDate: todayKey(), newWordCount: 0, reviewWordCount: 0, correctWordCount: 0, durationSeconds: 0,
-      wordClickCount: 0, aiExampleCount: 0, aiArticleCount: 0, translateCount: 0
+      wordClickCount: 0, aiExampleCount: 0, aiArticleCount: 0, translateCount: 0,
+      tipReadCount: 0, practiceCount: 0, practiceCorrectCount: 0
     };
   }
 
@@ -228,7 +232,9 @@ export class VocabStore {
       return;
     }
     if (column !== 'word_click_count' && column !== 'ai_example_count'
-      && column !== 'ai_article_count' && column !== 'translate_count') {
+      && column !== 'ai_article_count' && column !== 'translate_count'
+      && column !== 'tip_read_count' && column !== 'practice_count'
+      && column !== 'practice_correct_count') {
       return;
     }
     try {

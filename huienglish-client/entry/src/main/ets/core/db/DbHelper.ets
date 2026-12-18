@@ -46,6 +46,9 @@ const DDL: string[] = [
     ai_example_count INTEGER NOT NULL DEFAULT 0,
     ai_article_count INTEGER NOT NULL DEFAULT 0,
     translate_count INTEGER NOT NULL DEFAULT 0,
+    tip_read_count INTEGER NOT NULL DEFAULT 0,
+    practice_count INTEGER NOT NULL DEFAULT 0,
+    practice_correct_count INTEGER NOT NULL DEFAULT 0,
     updated_at INTEGER NOT NULL DEFAULT 0,
     dirty INTEGER NOT NULL DEFAULT 0
   )`,
@@ -68,6 +71,9 @@ const DAILY_STAT_COLUMNS: string[] = [
   'ai_example_count',
   'ai_article_count',
   'translate_count',
+  'tip_read_count',
+  'practice_count',
+  'practice_correct_count',
   'dirty'
 ];
 

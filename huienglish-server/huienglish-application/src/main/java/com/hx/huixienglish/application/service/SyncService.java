@@ -325,6 +325,9 @@ public class SyncService {
             s.setAiExampleCount(Math.max(0, intVal(d.get("aiExampleCount"), 0)));
             s.setAiArticleCount(Math.max(0, intVal(d.get("aiArticleCount"), 0)));
             s.setTranslateCount(Math.max(0, intVal(d.get("translateCount"), 0)));
+            s.setTipReadCount(Math.max(0, intVal(d.get("tipReadCount"), 0)));
+            s.setPracticeCount(Math.max(0, intVal(d.get("practiceCount"), 0)));
+            s.setPracticeCorrectCount(Math.max(0, intVal(d.get("practiceCorrectCount"), 0)));
             s.setCreatedAt(incomingUpdated);
             s.setUpdatedAt(incomingUpdated);
             dailyStatMapper.insert(s);
@@ -342,6 +345,9 @@ public class SyncService {
         existing.setAiExampleCount(Math.max(nvl(existing.getAiExampleCount()), Math.max(0, intVal(d.get("aiExampleCount"), 0))));
         existing.setAiArticleCount(Math.max(nvl(existing.getAiArticleCount()), Math.max(0, intVal(d.get("aiArticleCount"), 0))));
         existing.setTranslateCount(Math.max(nvl(existing.getTranslateCount()), Math.max(0, intVal(d.get("translateCount"), 0))));
+        existing.setTipReadCount(Math.max(nvl(existing.getTipReadCount()), Math.max(0, intVal(d.get("tipReadCount"), 0))));
+        existing.setPracticeCount(Math.max(nvl(existing.getPracticeCount()), Math.max(0, intVal(d.get("practiceCount"), 0))));
+        existing.setPracticeCorrectCount(Math.max(nvl(existing.getPracticeCorrectCount()), Math.max(0, intVal(d.get("practiceCorrectCount"), 0))));
         existing.setUpdatedAt(incomingUpdated);
         dailyStatMapper.updateById(existing);
         return new SyncDtos.PushResult(index, T_DAILY, "applied", millis(incomingUpdated), null);
@@ -412,6 +418,9 @@ public class SyncService {
         m.put("aiExampleCount", nvl(s.getAiExampleCount()));
         m.put("aiArticleCount", nvl(s.getAiArticleCount()));
         m.put("translateCount", nvl(s.getTranslateCount()));
+        m.put("tipReadCount", nvl(s.getTipReadCount()));
+        m.put("practiceCount", nvl(s.getPracticeCount()));
+        m.put("practiceCorrectCount", nvl(s.getPracticeCorrectCount()));
         m.put("createdAt", timeOrNull(s.getCreatedAt()));
         m.put("updatedAt", timeOrNull(s.getUpdatedAt()));
         return m;

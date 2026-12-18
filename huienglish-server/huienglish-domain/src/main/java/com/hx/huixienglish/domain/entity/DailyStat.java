@@ -23,6 +23,9 @@ public class DailyStat {
     private Integer aiExampleCount;
     private Integer aiArticleCount;
     private Integer translateCount;
+    private Integer tipReadCount;
+    private Integer practiceCount;
+    private Integer practiceCorrectCount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
