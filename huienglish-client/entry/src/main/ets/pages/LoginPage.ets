@@ -1,7 +1,7 @@
 import { router, promptAction } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { loginComponentManager, LoginWithHuaweiIDButton } from '@kit.AccountKit';
-import { ApiClient } from '../core/http/ApiClient';
+import { ApiClient, LastLoginCredentials } from '../core/http/ApiClient';
 import { LoginResult } from '../core/model/Types';
 
 const C_BG: string = '#F6F1E7';
@@ -23,6 +23,7 @@ const METHODS: string[] = ['密码登录', '验证码登录', '华为账号'];
 const PWD_LOGIN: number = 0;
 const PWD_REGISTER: number = 1;
 const PWD_RESET: number = 2;
+const PWD_CHANGE: number = 3;
 
 @Entry
 @Component
@@ -32,7 +33,13 @@ struct LoginPage {
   @State phone: string = '';
   @State password: string = '';
   @State smsCode: string = '';
+  @State nickname: string = '';
+  @State oldPassword: string = '';
+  @State confirmPassword: string = '';
+  @State rememberedLogin: boolean = false;
   @State showPassword: boolean = false;
+  @State showOldPassword: boolean = false;
+  @State showConfirmPassword: boolean = false;
   @State agreed: boolean = false;
   @State sending: boolean = false;
   @State submitting: boolean = false;
@@ -53,6 +60,22 @@ struct LoginPage {
           this.doHuaweiLogin(credential.authorizationCode);
         }
       });
+
+  aboutToAppear(): void {
+    ApiClient.lastLoginCredentials().then((cred: LastLoginCredentials) => {
+      if (cred.phone.length > 0) {
+        if (this.phone.length === 0) {
+          this.phone = cred.phone;
+        }
+        if (cred.password.length > 0 && this.password.length === 0) {
+          this.password = cred.password;
+        }
+        this.rememberedLogin = cred.password.length > 0;
+      }
+    }).catch((e: Error) => {
+      console.warn(`load last login failed: ${JSON.stringify(e)}`);
+    });
+  }
 
   aboutToDisappear(): void {
     this.clearCountdown();
@@ -123,7 +146,12 @@ struct LoginPage {
     this.noticeMsg = '';
     this.smsCode = '';
     this.password = '';
+    this.nickname = '';
+    this.oldPassword = '';
+    this.confirmPassword = '';
     this.showPassword = false;
+    this.showOldPassword = false;
+    this.showConfirmPassword = false;
   }
 
   private async sendCode(scene: string): Promise<void> {
@@ -165,6 +193,19 @@ struct LoginPage {
         this.setError('请输入登录密码');
         return;
       }
+    } else if (this.pwdMode === PWD_CHANGE) {
+      if (this.nickname.trim().length === 0) {
+        this.setError('请输入该账号的昵称');
+        return;
+      }
+      if (this.password.length < 8 || this.password.length > 64) {
+        this.setError('新密码长度需为 8-64 位');
+        return;
+      }
+      if (this.password !== this.confirmPassword) {
+        this.setError('两次输入的新密码不一致');
+        return;
+      }
     } else {
       if (this.password.length < 8 || this.password.length > 64) {
         this.setError('密码长度需为 8-64 位');
@@ -185,6 +226,23 @@ struct LoginPage {
       } else if (this.pwdMode === PWD_REGISTER) {
         const result: LoginResult = await ApiClient.register(phone, this.password, this.smsCode.trim());
         this.finishLogin(result);
+      } else if (this.pwdMode === PWD_CHANGE) {
+        const newPassword: string = this.password;
+        await ApiClient.changePasswordByNickname(phone, this.nickname.trim(), this.oldPassword, newPassword);
+        const last: LastLoginCredentials = await ApiClient.lastLoginCredentials();
+        if (last.phone === phone) {
+          await ApiClient.saveLastLoginCredentials(phone, newPassword);
+        }
+        this.nickname = '';
+        this.oldPassword = '';
+        this.confirmPassword = '';
+        this.smsCode = '';
+        this.showOldPassword = false;
+        this.showConfirmPassword = false;
+        this.pwdMode = PWD_LOGIN;
+        this.password = newPassword;
+        this.showPassword = false;
+        this.setNotice('密码修改成功，已填入新密码，可直接登录');
       } else {
         await ApiClient.resetPassword(phone, this.smsCode.trim(), this.password);
         this.pwdMode = PWD_LOGIN;
@@ -349,6 +407,91 @@ struct LoginPage {
   }
 
   @Builder
+  NicknameField() {
+    this.FieldLabel('账号昵称')
+    TextInput({ placeholder: '请输入该手机号账号的昵称', text: this.nickname })
+      .height(48)
+      .width('100%')
+      .maxLength(32)
+      .fontSize(16)
+      .fontColor(C_INK)
+      .placeholderColor(C_HINT)
+      .backgroundColor(C_INPUT)
+      .borderRadius(12)
+      .padding({ left: 14, right: 14 })
+      .onChange((value: string) => {
+        this.nickname = value;
+        this.errorMsg = '';
+      })
+  }
+
+  @Builder
+  OldPasswordField() {
+    this.FieldLabel('旧密码（账号尚未设置密码时可留空）')
+    Row() {
+      TextInput({ placeholder: '请输入旧密码，无密码可留空', text: this.oldPassword })
+        .layoutWeight(1)
+        .height(48)
+        .maxLength(64)
+        .type(this.showOldPassword ? InputType.Normal : InputType.Password)
+        .fontSize(16)
+        .fontColor(C_INK)
+        .placeholderColor(C_HINT)
+        .backgroundColor(C_INPUT)
+        .borderRadius(12)
+        .padding({ left: 14, right: 8 })
+        .onChange((value: string) => {
+          this.oldPassword = value;
+          this.errorMsg = '';
+        })
+      Text(this.showOldPassword ? '隐藏' : '显示')
+        .fontSize(13)
+        .fontColor(C_PRIMARY)
+        .width(46)
+        .textAlign(TextAlign.Center)
+        .onClick(() => {
+          this.showOldPassword = !this.showOldPassword;
+        })
+    }
+    .width('100%')
+    .backgroundColor(C_INPUT)
+    .borderRadius(12)
+  }
+
+  @Builder
+  ConfirmPasswordField() {
+    this.FieldLabel('确认新密码')
+    Row() {
+      TextInput({ placeholder: '再次输入新密码', text: this.confirmPassword })
+        .layoutWeight(1)
+        .height(48)
+        .maxLength(64)
+        .type(this.showConfirmPassword ? InputType.Normal : InputType.Password)
+        .fontSize(16)
+        .fontColor(C_INK)
+        .placeholderColor(C_HINT)
+        .backgroundColor(C_INPUT)
+        .borderRadius(12)
+        .padding({ left: 14, right: 8 })
+        .onChange((value: string) => {
+          this.confirmPassword = value;
+          this.errorMsg = '';
+        })
+      Text(this.showConfirmPassword ? '隐藏' : '显示')
+        .fontSize(13)
+        .fontColor(C_PRIMARY)
+        .width(46)
+        .textAlign(TextAlign.Center)
+        .onClick(() => {
+          this.showConfirmPassword = !this.showConfirmPassword;
+        })
+    }
+    .width('100%')
+    .backgroundColor(C_INPUT)
+    .borderRadius(12)
+  }
+
+  @Builder
   SmsCodeField(scene: string) {
     this.FieldLabel('短信验证码')
     Row({ space: 10 }) {
@@ -404,7 +547,8 @@ struct LoginPage {
     Column({ space: 10 }) {
       if (this.pwdMode !== PWD_LOGIN) {
         Row() {
-          Text(this.pwdMode === PWD_REGISTER ? '注册新账号' : '重置登录密码')
+          Text(this.pwdMode === PWD_REGISTER ? '注册新账号'
+            : (this.pwdMode === PWD_CHANGE ? '修改登录密码' : '重置登录密码'))
             .fontSize(16)
             .fontWeight(FontWeight.Medium)
             .fontColor(C_INK)
@@ -424,6 +568,12 @@ struct LoginPage {
 
       if (this.pwdMode === PWD_LOGIN) {
         this.PasswordField('密码', '请输入登录密码')
+        if (this.rememberedLogin) {
+          Text('已自动填入上次登录的账号与密码')
+            .fontSize(11)
+            .fontColor(C_SUB)
+            .width('100%')
+        }
         Row() {
           Text('注册新账号')
             .fontSize(13)
@@ -433,13 +583,22 @@ struct LoginPage {
               this.switchPwdMode(PWD_REGISTER);
             })
           Blank()
-          Text('忘记密码？')
-            .fontSize(13)
-            .fontColor(C_SUB)
-            .padding({ top: 4, bottom: 4, left: 8 })
-            .onClick(() => {
-              this.switchPwdMode(PWD_RESET);
-            })
+          Row({ space: 6 }) {
+            Text('修改密码')
+              .fontSize(13)
+              .fontColor(C_PRIMARY)
+              .padding({ top: 4, bottom: 4, left: 4, right: 4 })
+              .onClick(() => {
+                this.switchPwdMode(PWD_CHANGE);
+              })
+            Text('忘记密码？')
+              .fontSize(13)
+              .fontColor(C_SUB)
+              .padding({ top: 4, bottom: 4, left: 4 })
+              .onClick(() => {
+                this.switchPwdMode(PWD_RESET);
+              })
+          }
         }
         .width('100%')
         .margin({ top: 2 })
@@ -461,6 +620,19 @@ struct LoginPage {
           .fontSize(11)
           .fontColor(C_SUB)
           .width('100%')
+      } else if (this.pwdMode === PWD_CHANGE) {
+        this.NicknameField()
+        this.OldPasswordField()
+        this.PasswordField('新密码', '8-64 位，建议字母加数字')
+        this.ConfirmPasswordField()
+        this.SubmitButton('修改密码', '提交中...', () => {
+          this.doPasswordAction();
+        })
+        Text('核对该手机号账号的昵称一致即可修改；账号尚未设置密码时无需填写旧密码。修改成功后其他设备登录状态会失效。')
+          .fontSize(11)
+          .fontColor(C_SUB)
+          .width('100%')
+          .lineHeight(17)
       } else {
         this.SmsCodeField('reset')
         this.PasswordField('新密码', '8-64 位，建议字母加数字')
@@ -556,7 +728,7 @@ struct LoginPage {
         Text('‹ 返回')
           .fontSize(16)
           .fontColor(C_PRIMARY)
-          .padding({ top: 8, bottom: 8, right: 8 })
+          .padding({ right: 8 })
           .onClick(() => {
             router.back();
           })
@@ -566,7 +738,7 @@ struct LoginPage {
           .fontColor(C_SUB)
       }
       .width('100%')
-      .padding({ left: 16, right: 18, top: 8, bottom: 2 })
+      .padding({ left: 16, right: 18, top: 14, bottom: 2 })
 
       Scroll() {
         Column() {

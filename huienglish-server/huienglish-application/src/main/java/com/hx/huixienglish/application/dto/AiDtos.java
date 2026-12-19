@@ -11,6 +11,9 @@ public final class AiDtos {
     private AiDtos() {
     }
 
+    public record ArticleElements(String time, String place, String people, String event) {
+    }
+
     public record AiStreamRequest(
             @NotBlank(message = "场景不能为空") String scene,
             String topic,
@@ -19,7 +22,11 @@ public final class AiDtos {
             Integer wordCount,
             List<String> words,
             Double temperature,
-            Long providerId) {
+            Long providerId,
+            String articleScene,
+            List<String> keywords,
+            ArticleElements elements,
+            String enhancedPrompt) {
     }
 
     public record AiQuotaStatusView(boolean allowed, int remainingArticleToday, long remainingTokensThisMonth,

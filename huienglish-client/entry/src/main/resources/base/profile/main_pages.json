@@ -13,9 +13,13 @@
     "pages/PracticePage",
     "pages/AiNotePage",
     "pages/AiTopicPage",
+    "pages/AiVoicePage",
+    "pages/AiTextFilePage",
+    "pages/AiCatalogPage",
     "pages/MeetingListPage",
     "pages/MeetingRecordPage",
     "pages/MeetingDetailPage",
-    "pages/MeetingPersonsPage"
+    "pages/MeetingPersonsPage",
+    "pages/QuizPage"
   ]
 }

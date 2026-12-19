@@ -198,6 +198,41 @@ public class AuthService {
         tokenService.revokeAllSessions(user.getId());
     }
 
+    /**
+     * 登录页凭手机号 + 昵称修改密码（不依赖短信验证码）。
+     * 已设置密码的账号需要同时验证旧密码；从未设置过密码的账号（短信/华为登录创建）可跳过旧密码。
+     */
+    @Transactional
+    public void changePasswordByNickname(AuthDtos.ChangePasswordByNicknameRequest req) {
+        User user = findUserByPhone(req.phone().trim());
+        if (user == null || user.getDeletedAt() != null) {
+            throw new BusinessException(ErrorCode.PHONE_NOT_REGISTERED);
+        }
+        if (!Boolean.TRUE.equals(user.getIsActive())) {
+            throw new BusinessException(ErrorCode.ACCOUNT_DISABLED);
+        }
+        String accountNickname = user.getNickname() == null ? "" : user.getNickname().trim();
+        if (accountNickname.isEmpty() || !accountNickname.equals(req.nickname().trim())) {
+            throw new BusinessException(ErrorCode.NICKNAME_MISMATCH);
+        }
+        boolean hasPassword = !isBlank(user.getPasswordHash());
+        if (hasPassword) {
+            if (isBlank(req.oldPassword())) {
+                throw new BusinessException(ErrorCode.OLD_PASSWORD_REQUIRED);
+            }
+            if (!passwordHasher.matches(req.oldPassword(), user.getPasswordHash())) {
+                throw new BusinessException(ErrorCode.OLD_PASSWORD_WRONG);
+            }
+        }
+        validatePasswordStrength(req.newPassword());
+        LocalDateTime now = LocalDateTime.now();
+        user.setPasswordHash(passwordHasher.hash(req.newPassword()));
+        user.setTokenVersion((user.getTokenVersion() == null ? 0 : user.getTokenVersion()) + 1);
+        user.setUpdatedAt(now);
+        userMapper.updateById(user);
+        tokenService.revokeAllSessions(user.getId());
+    }
+
     @Transactional
     public AuthDtos.TokenResponse loginByHuawei(AuthDtos.HuaweiLoginRequest req, String ip) {
         HuaweiAuthClient.HuaweiAccount account = huaweiAuthClient.exchangeCode(req.authorizationCode());

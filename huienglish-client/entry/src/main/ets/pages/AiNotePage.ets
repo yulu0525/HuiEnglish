@@ -165,7 +165,6 @@ struct AiNotePage {
           }
         }
         .width('100%')
-        .padding({ top: 10 })
 
         if (this.loading) {
           Text('正在加载记录…')
@@ -449,7 +448,7 @@ struct AiNotePage {
         }
       }
       .width('100%')
-      .padding({ left: 16, right: 16 })
+      .padding({ left: 16, right: 16, top: 14 })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')

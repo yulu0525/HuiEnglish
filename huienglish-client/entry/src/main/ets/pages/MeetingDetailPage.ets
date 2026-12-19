@@ -573,7 +573,6 @@ struct MeetingDetailPage {
           }
         }
         .width('100%')
-        .padding({ top: 10 })
 
         if (this.loading && this.detail === null) {
           this.LoadingCard()

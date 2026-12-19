@@ -55,6 +55,12 @@ public class AuthController {
         return ApiResponse.ok();
     }
 
+    @PostMapping("/password/change")
+    public ApiResponse<Void> changePassword(@Valid @RequestBody AuthDtos.ChangePasswordByNicknameRequest req) {
+        authService.changePasswordByNickname(req);
+        return ApiResponse.ok();
+    }
+
     @PostMapping("/token/refresh")
     public ApiResponse<AuthDtos.TokenResponse> refresh(@Valid @RequestBody AuthDtos.RefreshRequest req,
                                                        HttpServletRequest http) {

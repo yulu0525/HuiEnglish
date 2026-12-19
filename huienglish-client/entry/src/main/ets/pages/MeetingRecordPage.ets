@@ -220,7 +220,6 @@ struct MeetingRecordPage {
             })
         }
         .width('100%')
-        .padding({ top: 10 })
 
         if (!ApiClient.isLoggedIn()) {
           this.TipCard('请先登录', '会议录音上传与转写总结需要登录账号。请返回 AI 工作台登录后再来录制。')

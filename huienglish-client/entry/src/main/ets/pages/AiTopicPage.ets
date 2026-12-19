@@ -422,7 +422,6 @@ struct AiTopicPage {
           }
         }
         .width('100%')
-        .padding({ top: 10 })
 
         if (this.loading && this.topic === null) {
           Text('正在加载主题…')
@@ -512,7 +511,7 @@ struct AiTopicPage {
         }
       }
       .width('100%')
-      .padding({ left: 16, right: 16 })
+      .padding({ left: 16, right: 16, top: 14 })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')

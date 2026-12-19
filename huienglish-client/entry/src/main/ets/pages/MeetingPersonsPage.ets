@@ -173,7 +173,6 @@ struct MeetingPersonsPage {
             })
         }
         .width('100%')
-        .padding({ top: 10 })
 
         Column({ space: 6 }) {
           Text('人员库与说话人识别')

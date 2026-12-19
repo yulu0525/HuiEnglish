@@ -254,7 +254,7 @@ public class ReportService {
         }
 
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("payloadVersion", 7);
+        payload.put("payloadVersion", 8);
         payload.put("period", period);
         payload.put("periodKey", range.periodKey());
         payload.put("startDate", start.toString());
@@ -310,7 +310,7 @@ public class ReportService {
 
     private List<String> buildSuggestions(int reviews, double correctRate, int newWords, int streakDays) {
         List<String> list = new ArrayList<>();
-        if (reviews > 0 && correctRate < 0.7) {
+        if (reviews > 0 && correctRate < 70.0) {
             list.add("正确率低于 70%，建议把每日新词量降到 10 个，先把旧词复习扎实。");
         }
         if (newWords == 0) {

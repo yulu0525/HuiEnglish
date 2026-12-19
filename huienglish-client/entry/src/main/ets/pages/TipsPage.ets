@@ -38,6 +38,10 @@ const DOMAIN_OPTIONS: DomainOption[] = [
 ];
 
 const LEVEL_OPTIONS: string[] = ['', 'A2', 'B1', 'B2', 'CET4', 'CET6'];
+/** 每批展示的技巧数量 */
+const BATCH_SIZE: number = 12;
+/** 一次拉取分页大小（服务端上限 30） */
+const FETCH_PAGE_SIZE: number = 30;
 
 /**
  * 英语使用技巧中心：
@@ -52,11 +56,9 @@ struct TipsPage {
   @State level: string = '';
   @State daily: TipItem | null = null;
   @State items: TipItem[] = [];
+  @State totalCount: number = 0;
   @State loading: boolean = false;
-  @State loadingMore: boolean = false;
   @State error: string = '';
-  @State nextCursor: number = 0;
-  @State hasMore: boolean = false;
   @State expandedId: number = 0;
   @State readIds: number[] = [];
   @State masteredIds: number[] = [];
@@ -68,6 +70,10 @@ struct TipsPage {
   private listSeq: number = 0;
   private loadedOnce: boolean = false;
   private studyStart: number = 0;
+  /** 当前筛选条件下的全部技巧（排除每日技巧后作为换批池） */
+  private allItems: TipItem[] = [];
+  /** 本轮尚未展示的技巧，按随机顺序排列 */
+  private remaining: TipItem[] = [];
 
   aboutToAppear(): void {
     this.ctx = getContext(this) as common.UIAbilityContext;
@@ -80,8 +86,7 @@ struct TipsPage {
     this.loggedIn = logged;
     if (logged && (!this.loadedOnce || changed)) {
       this.loadedOnce = true;
-      this.loadDaily();
-      this.loadList(true);
+      this.reloadAll();
     } else if (!logged) {
       this.loadedOnce = false;
     }
@@ -120,35 +125,60 @@ struct TipsPage {
     }
   }
 
-  private async loadList(reset: boolean): Promise<void> {
+  private async reloadAll(): Promise<void> {
+    await this.loadDaily();
+    await this.loadList();
+  }
+
+  /** 拉取当前筛选条件下的全部技巧（服务端按 id 游标分页，60 条最多 2 页），供本地「换一批」随机分批 */
+  private async fetchAllTips(seq: number): Promise<TipItem[]> {
+    const all: TipItem[] = [];
+    const seen: Set<number> = new Set<number>();
+    let cursor: number = 0;
+    for (let page = 0; page < 10; page++) {
+      const res: TipListResult = await ApiClient.getTips(this.domain, this.level, cursor, FETCH_PAGE_SIZE);
+      if (seq !== this.listSeq) {
+        return [];
+      }
+      const rows: TipItem[] = res.items === undefined || res.items === null ? [] : res.items;
+      for (const row of rows) {
+        if (!seen.has(row.id)) {
+          seen.add(row.id);
+          all.push(row);
+        }
+      }
+      const next: number = res.nextCursor === undefined || res.nextCursor === null ? 0 : res.nextCursor;
+      if (res.hasMore !== true || next <= cursor || rows.length === 0) {
+        break;
+      }
+      cursor = next;
+    }
+    return all;
+  }
+
+  private async loadList(): Promise<void> {
     if (!ApiClient.isLoggedIn()) {
       return;
     }
-    if (reset) {
-      this.loading = true;
-      this.error = '';
-      this.nextCursor = 0;
-      this.hasMore = false;
-      this.expandedId = 0;
-      this.resetDrill();
-    } else {
-      if (this.loadingMore || !this.hasMore) {
-        return;
-      }
-      this.loadingMore = true;
-    }
+    this.loading = true;
+    this.error = '';
+    this.expandedId = 0;
+    this.resetDrill();
+    this.items = [];
+    this.allItems = [];
+    this.remaining = [];
+    this.totalCount = 0;
     this.listSeq += 1;
     const seq: number = this.listSeq;
-    const cursor: number = reset ? 0 : this.nextCursor;
     try {
-      const res: TipListResult = await ApiClient.getTips(this.domain, this.level, cursor, 12);
+      const all: TipItem[] = await this.fetchAllTips(seq);
       if (seq !== this.listSeq) {
         return;
       }
-      const rows: TipItem[] = res.items === undefined || res.items === null ? [] : res.items;
-      this.items = reset ? rows : this.items.concat(rows);
-      this.hasMore = res.hasMore === true;
-      this.nextCursor = res.nextCursor === undefined || res.nextCursor === null ? 0 : res.nextCursor;
+      this.allItems = all;
+      this.remaining = this.shuffleTips(this.candidates());
+      this.totalCount = this.remaining.length;
+      this.takeBatch();
     } catch (e) {
       if (seq === this.listSeq) {
         const err: Error = e as Error;
@@ -158,9 +188,83 @@ struct TipsPage {
     } finally {
       if (seq === this.listSeq) {
         this.loading = false;
-        this.loadingMore = false;
       }
     }
+  }
+
+  /** 可抽入批次的技巧：排除顶部已单独展示的每日技巧 */
+  private candidates(): TipItem[] {
+    const out: TipItem[] = [];
+    const dailyId: number = this.daily === null ? -1 : this.daily.id;
+    for (const item of this.allItems) {
+      if (item.id !== dailyId) {
+        out.push(item);
+      }
+    }
+    return out;
+  }
+
+  private shuffleTips(list: TipItem[]): TipItem[] {
+    const arr: TipItem[] = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j: number = Math.floor(Math.random() * (i + 1));
+      const tmp: TipItem = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  /** 从剩余池中取出下一批；池子轮完后重新洗牌，尽量保证首批首条与上一批不同 */
+  private takeBatch(): void {
+    const pool: TipItem[] = this.candidates();
+    if (pool.length === 0) {
+      this.items = [];
+      this.remaining = [];
+      this.expandedId = 0;
+      this.resetDrill();
+      return;
+    }
+    const prevFirstId: number = this.items.length > 0 ? this.items[0].id : 0;
+    if (this.remaining.length === 0) {
+      this.remaining = this.shuffleTips(pool);
+    }
+    if (this.remaining.length > 1 && this.remaining[0].id === prevFirstId) {
+      const tmp: TipItem = this.remaining[0];
+      this.remaining[0] = this.remaining[1];
+      this.remaining[1] = tmp;
+    }
+    const picked: TipItem[] = [];
+    const need: number = Math.min(BATCH_SIZE, pool.length);
+    while (picked.length < need) {
+      if (this.remaining.length === 0) {
+        const pickedIds: Set<number> = new Set<number>();
+        for (const p of picked) {
+          pickedIds.add(p.id);
+        }
+        const rest: TipItem[] = [];
+        for (const c of pool) {
+          if (!pickedIds.has(c.id)) {
+            rest.push(c);
+          }
+        }
+        if (rest.length === 0) {
+          break;
+        }
+        this.remaining = this.shuffleTips(rest);
+        if (this.remaining.length > 1 && this.remaining[0].id === prevFirstId) {
+          const tmp: TipItem = this.remaining[0];
+          this.remaining[0] = this.remaining[1];
+          this.remaining[1] = tmp;
+        }
+      }
+      const next: TipItem = this.remaining[0];
+      this.remaining = this.remaining.slice(1);
+      picked.push(next);
+    }
+    this.items = picked;
+    this.expandedId = 0;
+    this.resetDrill();
   }
 
   private selectDomain(key: string): void {
@@ -168,7 +272,7 @@ struct TipsPage {
       return;
     }
     this.domain = key;
-    this.loadList(true);
+    this.loadList();
   }
 
   private selectLevel(level: string): void {
@@ -176,12 +280,11 @@ struct TipsPage {
       return;
     }
     this.level = level;
-    this.loadList(true);
+    this.loadList();
   }
 
   private retry(): void {
-    this.loadDaily();
-    this.loadList(true);
+    this.reloadAll();
   }
 
   // ------------------------------------------------------------------ 交互
@@ -646,6 +749,29 @@ struct TipsPage {
             }
             .width('100%')
 
+            Row({ space: 8 }) {
+              Text(this.loading
+                ? '正在加载技巧…'
+                : (this.totalCount > 0
+                  ? `共 ${this.totalCount} 条技巧 · 每批展示 ${this.items.length} 条`
+                  : '暂无可展示技巧'))
+                .fontSize(11)
+                .fontColor(C_SUB)
+                .layoutWeight(1)
+              Button(this.loading ? '加载中…' : '换一批')
+                .height(30)
+                .fontSize(12)
+                .fontColor(C_PRIMARY)
+                .backgroundColor(C_PRIMARY_SOFT)
+                .borderRadius(15)
+                .padding({ left: 14, right: 14, top: 0, bottom: 0 })
+                .enabled(!this.loading && this.totalCount > 0)
+                .onClick(() => {
+                  this.takeBatch();
+                })
+            }
+            .width('100%')
+
             if (this.daily !== null) {
               this.TipCard(this.daily, true)
             }
@@ -693,16 +819,16 @@ struct TipsPage {
                 .padding(20)
             }
 
-            if (this.hasMore) {
-              Button(this.loadingMore ? '加载中…' : '加载更多技巧')
+            if (!this.loading && this.totalCount > 0) {
+              Button('换一批')
                 .width('100%')
                 .height(40)
                 .fontSize(13)
                 .backgroundColor(C_PRIMARY_SOFT)
                 .fontColor(C_PRIMARY)
-                .enabled(!this.loadingMore)
+                .enabled(!this.loading)
                 .onClick(() => {
-                  this.loadList(false);
+                  this.takeBatch();
                 })
             }
 

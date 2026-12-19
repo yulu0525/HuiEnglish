@@ -595,11 +595,39 @@ struct Index {
           router.pushUrl({ url: 'pages/PracticePage' });
         })
 
+        Column({ space: 4 }) {
+          Row({ space: 8 }) {
+            Text('单词测评')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(C_INK)
+            Blank()
+            Text('测一测掌握程度 ›')
+              .fontSize(12)
+              .fontColor(C_PRIMARY)
+          }
+          .width('100%')
+
+          Text('看英文选中文或看中文选英文，作答后标记掌握 / 模糊 / 忘记；答错或忘记自动加入生词本，可配置每批题量并查看正确率、错词汇总与生词本情况')
+            .fontSize(12)
+            .lineHeight(18)
+            .fontColor(C_SUB)
+            .width('100%')
+        }
+        .width('100%')
+        .padding(14)
+        .backgroundColor(C_CARD)
+        .borderRadius(14)
+        .border({ width: 1, color: C_LINE })
+        .onClick(() => {
+          router.pushUrl({ url: 'pages/QuizPage' });
+        })
+
         Text('')
           .height(12)
       }
       .width('100%')
-      .padding({ left: 16, right: 16, top: 16 })
+      .padding({ left: 16, right: 16, top: 14 })
     }
     .width('100%')
     .height('100%')
@@ -845,7 +873,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ left: 16, right: 16, top: 16 })
+    .padding({ left: 16, right: 16, top: 14 })
   }
 
   // ------------------------------------------------------------------ 文章列表与管理
@@ -1172,7 +1200,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ left: 16, right: 16, top: 16 })
+    .padding({ left: 16, right: 16, top: 14 })
   }
 
   // ------------------------------------------------------------------ 我的
@@ -1369,7 +1397,7 @@ struct Index {
           .height(12)
       }
       .width('100%')
-      .padding({ left: 16, right: 16, top: 16 })
+      .padding({ left: 16, right: 16, top: 14 })
     }
     .width('100%')
     .height('100%')

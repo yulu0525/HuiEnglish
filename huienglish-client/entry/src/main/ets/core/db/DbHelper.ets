@@ -62,7 +62,40 @@ const DDL: string[] = [
     percent REAL NOT NULL DEFAULT 0,
     finished_at INTEGER,
     updated_at INTEGER NOT NULL DEFAULT 0
-  )`
+  )`,
+  `CREATE TABLE IF NOT EXISTS hx_quiz_session (
+    client_uuid TEXT PRIMARY KEY,
+    batch_size INTEGER NOT NULL DEFAULT 0,
+    question_count INTEGER NOT NULL DEFAULT 0,
+    correct_count INTEGER NOT NULL DEFAULT 0,
+    correct_rate REAL NOT NULL DEFAULT 0,
+    mastered_count INTEGER NOT NULL DEFAULT 0,
+    fuzzy_count INTEGER NOT NULL DEFAULT 0,
+    forgot_count INTEGER NOT NULL DEFAULT 0,
+    added_new_count INTEGER NOT NULL DEFAULT 0,
+    existed_count INTEGER NOT NULL DEFAULT 0,
+    add_failed_count INTEGER NOT NULL DEFAULT 0,
+    started_at INTEGER NOT NULL DEFAULT 0,
+    finished_at INTEGER NOT NULL DEFAULT 0,
+    synced INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS hx_quiz_item (
+    session_uuid TEXT NOT NULL,
+    seq INTEGER NOT NULL DEFAULT 0,
+    word_id INTEGER NOT NULL DEFAULT 0,
+    mode TEXT NOT NULL DEFAULT 'en_to_zh',
+    stem TEXT NOT NULL DEFAULT '',
+    selected_label TEXT NOT NULL DEFAULT '',
+    correct INTEGER NOT NULL DEFAULT 0,
+    mark TEXT NOT NULL DEFAULT 'mastered',
+    added_new INTEGER NOT NULL DEFAULT 0,
+    existed_in_vocab INTEGER NOT NULL DEFAULT 0,
+    add_failed INTEGER NOT NULL DEFAULT 0,
+    answered_at INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (session_uuid, seq)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_quiz_session_finished ON hx_quiz_session(finished_at)`
 ];
 
 /** 旧版本本地库缺少的统计列：按需 ALTER TABLE 补齐，避免升级丢历史数据 */

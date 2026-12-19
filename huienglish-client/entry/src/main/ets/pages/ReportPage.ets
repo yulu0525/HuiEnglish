@@ -170,7 +170,13 @@ struct ReportPage {
     if (this.cloud === null || this.cloud.reviewWordCount <= 0) {
       return '--';
     }
-    return `${Math.round(this.cloud.correctRate * 100)}%`;
+    const rate: number = this.cloud.correctRate;
+    if (rate === undefined || rate === null || isNaN(rate)) {
+      return '--';
+    }
+    // 服务端 correctRate 已是百分数（0-100），不能再乘 100
+    const clamped: number = Math.max(0, Math.min(100, rate));
+    return `${Math.round(clamped)}%`;
   }
 
   private pNum(v: number | undefined): number {

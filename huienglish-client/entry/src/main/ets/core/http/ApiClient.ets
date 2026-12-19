@@ -3,6 +3,7 @@ import { util } from '@kit.ArkTS';
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { AiStreamError, LoginResult, MeResult, UserView } from '../model/Types';
+import { ArticleElements } from '../article/ArticleScenes';
 
 interface ApiEnvelope<T> {
   code: number;
@@ -38,6 +39,19 @@ interface ResetPasswordRequest {
   phone: string;
   smsCode: string;
   newPassword: string;
+}
+
+interface ChangePasswordRequest {
+  phone: string;
+  nickname: string;
+  oldPassword: string;
+  newPassword: string;
+}
+
+/** 上次成功登录的账号与密码（仅保存在本机 preferences，用于登录页回填） */
+export interface LastLoginCredentials {
+  phone: string;
+  password: string;
 }
 
 interface HuaweiLoginRequest {
@@ -91,6 +105,7 @@ export interface ReportPayload {
   newWordCount: number;
   reviewWordCount: number;
   correctWordCount: number;
+  /** 复习正确率，服务端已换算为百分数（0-100） */
   correctRate: number;
   durationSeconds: number;
   activeDayCount: number;
@@ -124,6 +139,14 @@ export interface AiArticleRequest {
   cefrLevel: string;
   wordCount: number;
   words: string[];
+  /** 文章写作场景 key（daily/campus/travel/work/tech/culture/health/story/opinion/exam） */
+  articleScene?: string;
+  /** 已选关键词线索（最多 8 个） */
+  keywords?: string[];
+  /** 时间、地点、人物、事件等补充要素 */
+  elements?: ArticleElements;
+  /** 本地增强提示词（可编辑草稿，作为附加要求） */
+  enhancedPrompt?: string;
 }
 
 export interface ArticleSummary {
@@ -354,6 +377,48 @@ export interface SyncPushResult {
 
 export interface SyncPushResponse {
   results: SyncPushResult[];
+}
+
+/** 单词测评云端记录：逐题上报 / 云端返回 */
+export interface QuizItemPayload {
+  seq: number;
+  wordId: number;
+  mode: string;
+  stem: string;
+  selectedLabel: string;
+  correct: boolean;
+  mark: string;
+  addedNew: boolean;
+  existedInVocab: boolean;
+  addFailed: boolean;
+  answeredAt: number;
+}
+
+export interface QuizSessionPayload {
+  clientUuid: string;
+  batchSize: number;
+  startedAt: number;
+  finishedAt: number;
+  items: QuizItemPayload[];
+}
+
+export interface QuizSessionView {
+  id: number;
+  clientUuid: string;
+  batchSize: number;
+  questionCount: number;
+  correctCount: number;
+  correctRate: number;
+  masteredCount: number;
+  fuzzyCount: number;
+  forgotCount: number;
+  addedNewCount: number;
+  existedCount: number;
+  addFailedCount: number;
+  startedAt: number;
+  finishedAt: number;
+  createdAt: number;
+  items: QuizItemPayload[];
 }
 
 /** AI 语音工作台：结构化分析、项目、主题与记录 */
@@ -848,19 +913,68 @@ export class ApiClient {
     const body: PasswordLoginRequest = { phone: phone, password: password, deviceName: 'HarmonyOS' };
     const result: LoginResult = await ApiClient.request<LoginResult>(http.RequestMethod.POST,
       '/api/v1/auth/login/password', body);
-    return ApiClient.applyLogin(result);
+    const applied: LoginResult = ApiClient.applyLogin(result);
+    await ApiClient.saveLastLoginCredentials(phone, password);
+    return applied;
   }
 
   static async register(phone: string, password: string, code: string): Promise<LoginResult> {
     const body: RegisterRequest = { phone: phone, password: password, smsCode: code };
     const result: LoginResult = await ApiClient.request<LoginResult>(http.RequestMethod.POST,
       '/api/v1/auth/register', body);
-    return ApiClient.applyLogin(result);
+    const applied: LoginResult = ApiClient.applyLogin(result);
+    await ApiClient.saveLastLoginCredentials(phone, password);
+    return applied;
   }
 
   static async resetPassword(phone: string, code: string, newPassword: string): Promise<void> {
     const body: ResetPasswordRequest = { phone: phone, smsCode: code, newPassword: newPassword };
     await ApiClient.request<Object>(http.RequestMethod.POST, '/api/v1/auth/password/reset', body);
+  }
+
+  /** 手机号 + 昵称修改密码；无密码账号 oldPassword 传空串 */
+  static async changePasswordByNickname(phone: string, nickname: string, oldPassword: string,
+    newPassword: string): Promise<void> {
+    const body: ChangePasswordRequest = {
+      phone: phone,
+      nickname: nickname,
+      oldPassword: oldPassword,
+      newPassword: newPassword
+    };
+    await ApiClient.request<Object>(http.RequestMethod.POST, '/api/v1/auth/password/change', body);
+  }
+
+  /** 读取上次登录的账号与密码（未记录时返回空串） */
+  static async lastLoginCredentials(): Promise<LastLoginCredentials> {
+    const result: LastLoginCredentials = { phone: '', password: '' };
+    const prefs: preferences.Preferences | null = ApiClient.prefs;
+    if (prefs === null) {
+      return result;
+    }
+    try {
+      const phoneVal: preferences.ValueType = await prefs.get('lastPhone', '');
+      const pwdVal: preferences.ValueType = await prefs.get('lastPassword', '');
+      result.phone = typeof phoneVal === 'string' ? phoneVal : '';
+      result.password = typeof pwdVal === 'string' ? pwdVal : '';
+    } catch (e) {
+      console.warn(`read last login failed: ${JSON.stringify(e)}`);
+    }
+    return result;
+  }
+
+  /** 记录上次登录的账号与密码（退出登录不清除，便于下次回填） */
+  static async saveLastLoginCredentials(phone: string, password: string): Promise<void> {
+    const prefs: preferences.Preferences | null = ApiClient.prefs;
+    if (prefs === null) {
+      return;
+    }
+    try {
+      prefs.put('lastPhone', ApiClient.asString(phone));
+      prefs.put('lastPassword', ApiClient.asString(password));
+      await prefs.flush();
+    } catch (e) {
+      console.warn(`save last login failed: ${JSON.stringify(e)}`);
+    }
   }
 
   static async loginByHuawei(authorizationCode: string): Promise<LoginResult> {
@@ -1232,6 +1346,17 @@ export class ApiClient {
   static async syncPush(changes: SyncPushItem[]): Promise<SyncPushResponse> {
     const body: SyncPushRequest = { changes: changes };
     return ApiClient.request<SyncPushResponse>(http.RequestMethod.POST, '/api/v1/sync/push', body);
+  }
+
+  /** 上传一批单词测评记录（服务端按 clientUuid 幂等，重复上传返回已保存记录） */
+  static async saveQuizSession(session: QuizSessionPayload): Promise<QuizSessionView> {
+    return ApiClient.request<QuizSessionView>(http.RequestMethod.POST, '/api/v1/quiz/sessions', session);
+  }
+
+  /** 拉取最近单词测评记录（含逐词明细） */
+  static async listQuizSessions(limit: number): Promise<QuizSessionView[]> {
+    return ApiClient.request<QuizSessionView[]>(http.RequestMethod.GET,
+      `/api/v1/quiz/sessions?limit=${limit}`, null);
   }
 
   /**

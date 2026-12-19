@@ -1,6 +1,7 @@
 import { relationalStore } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { DbHelper } from '../db/DbHelper';
+import { QuizStore } from '../quiz/QuizStore';
 import {
   ApiClient,
   SyncChangeItem,
@@ -211,6 +212,8 @@ export class SyncStore {
       }
       await SyncStore.setMeta(store, 'pull_cursor', cursor);
       await SyncStore.setMeta(store, 'last_sync_at', `${Date.now()}`);
+      // 顺带上传本地尚未同步的单词测评记录（幂等，失败保留待下次重试）
+      pushed += await QuizStore.pushPending(ctx);
       return { pushed: pushed, pulled: pulled, error: '', loggedIn: true };
     } catch (e) {
       const msg: string = e instanceof Error ? e.message : JSON.stringify(e);

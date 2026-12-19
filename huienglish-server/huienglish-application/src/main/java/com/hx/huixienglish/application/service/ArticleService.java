@@ -55,7 +55,7 @@ public class ArticleService {
         Article article = new Article();
         article.setUserId(userId);
         article.setTitle(buildTitle(topic, paragraphs.get(0)));
-        article.setTopic(topic == null ? "" : topic.trim());
+        article.setTopic(normalizeTopic(topic));
         article.setCefrLevel(normalizeLevel(cefrLevel));
         article.setEstimatedMinutes(Math.max(1, (int) Math.ceil(actualWords / 150.0)));
         article.setWordCount(actualWords);
@@ -386,7 +386,7 @@ public class ArticleService {
     }
 
     private String buildTitle(String topic, String firstParagraph) {
-        String base = topic == null ? "" : topic.trim();
+        String base = firstMeaningfulLine(topic);
         if (base.isEmpty()) {
             base = firstParagraph == null ? "" : firstParagraph.trim();
             int dot = base.indexOf('.');
@@ -394,6 +394,7 @@ public class ArticleService {
                 base = base.substring(0, dot);
             }
         }
+        base = base.replaceAll("\\s+", " ").trim();
         if (base.length() > 80) {
             base = base.substring(0, 80).trim();
         }
@@ -401,6 +402,29 @@ public class ArticleService {
             return "Untitled Article";
         }
         return Character.toUpperCase(base.charAt(0)) + base.substring(1);
+    }
+
+    /** 多行主题只取首个非空行作为标题，避免把换行和后续内容带入标题 */
+    private static String firstMeaningfulLine(String value) {
+        if (value == null) {
+            return "";
+        }
+        for (String line : value.split("\\r?\\n")) {
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty()) {
+                return trimmed;
+            }
+        }
+        return "";
+    }
+
+    /** 主题允许换行，统一换行符并限制最大 200 字，避免超过 hx_article.topic 列宽 */
+    private static String normalizeTopic(String topic) {
+        if (topic == null) {
+            return "";
+        }
+        String normalized = topic.replace("\r\n", "\n").replace('\r', '\n').trim();
+        return normalized.length() > 200 ? normalized.substring(0, 200).trim() : normalized;
     }
 
     private static String normalizeLevel(String level) {

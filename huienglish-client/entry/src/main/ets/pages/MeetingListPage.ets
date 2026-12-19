@@ -211,7 +211,6 @@ struct MeetingListPage {
             })
         }
         .width('100%')
-        .padding({ top: 10 })
 
         if (!this.loggedIn) {
           Column({ space: 8 }) {
