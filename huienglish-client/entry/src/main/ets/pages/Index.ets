@@ -656,224 +656,253 @@ struct Index {
 
   @Builder
   VocabTab() {
-    Column({ space: 12 }) {
-      Text('我的生词本')
-        .fontSize(22)
-        .fontWeight(FontWeight.Bold)
-        .fontColor(C_INK)
-        .width('100%')
+    List({ space: 8 }) {
+      // 顶部：标题统计 + 查词 + 次级入口 + 列表区标题，统一随列表滚动，不固定挤压生词列表
+      ListItem() {
+        Column({ space: 12 }) {
+          Row() {
+            Column({ space: 2 }) {
+              Text('我的生词本')
+                .fontSize(22)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(C_INK)
+              Text(`已掌握 ${this.stats.mastered} · 待复习 ${this.stats.dueToday}`)
+                .fontSize(12)
+                .fontColor(C_SUB)
+            }
+            .alignItems(HorizontalAlign.Start)
+            .layoutWeight(1)
 
-      Row({ space: 8 }) {
-        TextInput({ placeholder: '输入英文单词查词', text: this.searchText })
-          .layoutWeight(1)
-          .height(44)
-          .backgroundColor(C_CARD)
-          .borderRadius(12)
-          .onChange((value: string) => {
-            this.searchText = value;
-          })
-          .onSubmit(() => {
-            this.doSearch();
-          })
-        Button('查词')
-          .height(44)
-          .backgroundColor(C_PRIMARY)
-          .fontColor(Color.White)
-          .onClick(() => {
-            this.doSearch();
-          })
-      }
-      .width('100%')
-
-      if (this.searchResult !== null) {
-        Column({ space: 6 }) {
-          Row({ space: 8 }) {
-            Text(this.searchResult.spelling)
-              .fontSize(22)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(C_PRIMARY)
-            Text(this.searchResult.phoneticUk)
+            Text(`共 ${this.stats.total} 词`)
               .fontSize(12)
-              .fontColor(C_SUB)
-            Blank()
-            Text('🔊')
-              .fontSize(20)
-              .onClick(() => {
-                Pronouncer.speak(this.searchResult!.spelling, 'en-GB');
-              })
-          }
-          .width('100%')
-
-          Text(`[${this.searchResult.pos}] ${this.searchResult.meaningZh}`)
-            .fontSize(15)
-            .fontColor(C_INK)
-            .width('100%')
-          Text(`${this.searchResult.syllables} · ${this.searchResult.cefr}`)
-            .fontSize(12)
-            .fontColor(C_SUB)
-            .width('100%')
-          Row({ space: 10 }) {
-            Button('加入生词本')
-              .height(36)
-              .fontSize(13)
-              .backgroundColor(C_PRIMARY)
-              .fontColor(Color.White)
-              .layoutWeight(1)
-              .onClick(() => {
-                this.addSearchWord();
-              })
-            Button('词根 · 例句')
-              .height(36)
-              .fontSize(13)
-              .backgroundColor('#E7F1ED')
+              .fontWeight(FontWeight.Medium)
               .fontColor(C_PRIMARY)
-              .layoutWeight(1)
-              .onClick(() => {
-                this.openDetail(this.searchResult!.id, 'all');
-              })
+              .padding({ left: 10, right: 10, top: 5, bottom: 5 })
+              .backgroundColor(C_PRIMARY_SOFT)
+              .borderRadius(12)
           }
           .width('100%')
+          .alignItems(VerticalAlign.Bottom)
 
-          Text('词汇联想：形近词 · 关联词 · 同类词 · 场景词（逐层递进）→')
-            .fontSize(12)
-            .fontColor(C_PRIMARY)
-            .width('100%')
-            .padding({ top: 2 })
-            .onClick(() => {
-              this.openDetail(this.searchResult!.id, 'all');
-            })
-        }
-        .width('100%')
-        .padding(14)
-        .backgroundColor(C_CARD)
-        .borderRadius(14)
-        .border({ width: 1, color: C_LINE })
-      }
-
-      if (this.searchMiss) {
-        Text('词库中暂未收录该词，可等待内容包更新或直接记录到笔记')
-          .fontSize(13)
-          .fontColor(C_AMBER)
-          .width('100%')
-      }
-
-      Column({ space: 4 }) {
-        Row() {
-          Text('四六级词库')
-            .fontSize(15)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(C_INK)
-          Blank()
-          Text('四级 · 六级 ›')
-            .fontSize(12)
-            .fontColor(C_PRIMARY)
-        }
-        .width('100%')
-
-        Text('按考试浏览核心词，点喇叭听发音，点＋加入生词本')
-          .fontSize(12)
-          .fontColor(C_SUB)
-          .width('100%')
-      }
-      .width('100%')
-      .padding(14)
-      .backgroundColor(C_CARD)
-      .borderRadius(14)
-      .border({ width: 1, color: C_LINE })
-      .onClick(() => {
-        router.pushUrl({ url: 'pages/CetListPage' });
-      })
-
-      Column({ space: 4 }) {
-        Row() {
-          Text('场景词汇')
-            .fontSize(15)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(C_INK)
-          Blank()
-          Text('AI 场景清单 ›')
-            .fontSize(12)
-            .fontColor(C_PRIMARY)
-        }
-        .width('100%')
-
-        Text('按真实场景分组学单词，点开逐组查看释义、例句并一键加入生词本')
-          .fontSize(12)
-          .fontColor(C_SUB)
-          .width('100%')
-      }
-      .width('100%')
-      .padding(14)
-      .backgroundColor(C_CARD)
-      .borderRadius(14)
-      .border({ width: 1, color: C_LINE })
-      .onClick(() => {
-        router.pushUrl({ url: 'pages/ScenePage' });
-      })
-
-      if (this.vocabList.length === 0) {
-        Column({ space: 8 }) {
-          Text('生词本还是空的')
-            .fontSize(16)
-            .fontColor(C_INK)
-          Text('在阅读或今日页点点“加入生词本”，生词会出现在这里')
-            .fontSize(13)
-            .fontColor(C_SUB)
-            .textAlign(TextAlign.Center)
-        }
-        .width('100%')
-        .padding(24)
-        .backgroundColor(C_CARD)
-        .borderRadius(14)
-        .border({ width: 1, color: C_LINE })
-      } else {
-        List({ space: 8 }) {
-          ForEach(this.vocabList, (item: VocabView) => {
-            ListItem() {
-              Row({ space: 10 }) {
-                Column({ space: 4 }) {
-                  Text(item.word !== null ? item.word.spelling : `#${item.row.wordId}`)
-                    .fontSize(17)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor(C_INK)
-                  Text(item.word !== null ? item.word.meaningZh : '（词库离线，仅保留记录）')
-                    .fontSize(12)
-                    .fontColor(C_SUB)
-                    .maxLines(1)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                }
-                .alignItems(HorizontalAlign.Start)
-                .layoutWeight(1)
-
-                Column({ space: 2 }) {
-                  Text(item.row.learnStatus === 'mastered' ? '已掌握' : `第${item.row.reviewCount}次`)
-                    .fontSize(11)
-                    .fontColor(item.row.learnStatus === 'mastered' ? C_PRIMARY : C_AMBER)
-                  Text(item.row.dueAt <= Date.now() ? '待复习' : '已排期')
-                    .fontSize(11)
-                    .fontColor(C_SUB)
-                }
-                .alignItems(HorizontalAlign.End)
-              }
-              .width('100%')
-              .padding(12)
+          Row({ space: 8 }) {
+            TextInput({ placeholder: '输入英文单词查词', text: this.searchText })
+              .layoutWeight(1)
+              .height(44)
               .backgroundColor(C_CARD)
               .borderRadius(12)
-              .border({ width: 1, color: C_LINE })
-              .onClick(() => {
-                this.openDetail(item.row.wordId, 'vocab');
+              .onChange((value: string) => {
+                this.searchText = value;
               })
+              .onSubmit(() => {
+                this.doSearch();
+              })
+            Button('查词')
+              .height(44)
+              .backgroundColor(C_PRIMARY)
+              .fontColor(Color.White)
+              .onClick(() => {
+                this.doSearch();
+              })
+          }
+          .width('100%')
+
+          if (this.searchResult !== null) {
+            Column({ space: 6 }) {
+              Row({ space: 8 }) {
+                Text(this.searchResult.spelling)
+                  .fontSize(22)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(C_PRIMARY)
+                Text(this.searchResult.phoneticUk)
+                  .fontSize(12)
+                  .fontColor(C_SUB)
+                Blank()
+                Text('🔊')
+                  .fontSize(20)
+                  .onClick(() => {
+                    Pronouncer.speak(this.searchResult!.spelling, 'en-GB');
+                  })
+              }
+              .width('100%')
+
+              Text(`[${this.searchResult.pos}] ${this.searchResult.meaningZh}`)
+                .fontSize(15)
+                .fontColor(C_INK)
+                .width('100%')
+              Text(`${this.searchResult.syllables} · ${this.searchResult.cefr}`)
+                .fontSize(12)
+                .fontColor(C_SUB)
+                .width('100%')
+              Row({ space: 10 }) {
+                Button('加入生词本')
+                  .height(36)
+                  .fontSize(13)
+                  .backgroundColor(C_PRIMARY)
+                  .fontColor(Color.White)
+                  .layoutWeight(1)
+                  .onClick(() => {
+                    this.addSearchWord();
+                  })
+                Button('词根 · 例句')
+                  .height(36)
+                  .fontSize(13)
+                  .backgroundColor('#E7F1ED')
+                  .fontColor(C_PRIMARY)
+                  .layoutWeight(1)
+                  .onClick(() => {
+                    this.openDetail(this.searchResult!.id, 'all');
+                  })
+              }
+              .width('100%')
+
+              Text('词汇联想：形近词 · 关联词 · 同类词 · 场景词（逐层递进）→')
+                .fontSize(12)
+                .fontColor(C_PRIMARY)
+                .width('100%')
+                .padding({ top: 2 })
+                .onClick(() => {
+                  this.openDetail(this.searchResult!.id, 'all');
+                })
             }
-          }, (item: VocabView) => `${item.row.id}`)
+            .width('100%')
+            .padding(14)
+            .backgroundColor(C_CARD)
+            .borderRadius(14)
+            .border({ width: 1, color: C_LINE })
+          }
+
+          if (this.searchMiss) {
+            Text('词库中暂未收录该词，可等待内容包更新或直接记录到笔记')
+              .fontSize(13)
+              .fontColor(C_AMBER)
+              .width('100%')
+          }
+
+          // 次级入口：轻量并排小卡，不与生词列表争夺视觉重心
+          Row({ space: 10 }) {
+            this.VocabEntryCard('四六级词库', '四级 · 六级核心词', 'pages/CetListPage')
+            this.VocabEntryCard('场景词汇', 'AI 场景清单分组', 'pages/ScenePage')
+          }
+          .width('100%')
+
+          Row() {
+            Text('生词列表')
+              .fontSize(15)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(C_INK)
+            Blank()
+            Text(this.vocabList.length > 0 ? `共 ${this.vocabList.length} 个 · 点击查看详情` : '暂无生词')
+              .fontSize(12)
+              .fontColor(C_SUB)
+          }
+          .width('100%')
+          .margin({ top: 2 })
         }
-        .layoutWeight(1)
         .width('100%')
-        .scrollBar(BarState.Off)
+      }
+
+      if (this.vocabList.length === 0) {
+        ListItem() {
+          Column({ space: 8 }) {
+            Text('生词本还是空的')
+              .fontSize(16)
+              .fontColor(C_INK)
+            Text('在阅读或今日页点点“加入生词本”，生词会出现在这里')
+              .fontSize(13)
+              .fontColor(C_SUB)
+              .textAlign(TextAlign.Center)
+              .lineHeight(19)
+          }
+          .width('100%')
+          .padding(24)
+          .backgroundColor(C_CARD)
+          .borderRadius(14)
+          .border({ width: 1, color: C_LINE })
+        }
+      } else {
+        ForEach(this.vocabList, (item: VocabView) => {
+          ListItem() {
+            Row({ space: 10 }) {
+              Column({ space: 4 }) {
+                Text(item.word !== null ? item.word.spelling : `#${item.row.wordId}`)
+                  .fontSize(17)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(C_INK)
+                Text(item.word !== null ? item.word.meaningZh : '（词库离线，仅保留记录）')
+                  .fontSize(12)
+                  .fontColor(C_SUB)
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+
+              Column({ space: 2 }) {
+                Text(item.row.learnStatus === 'mastered' ? '已掌握' : `第${item.row.reviewCount}次`)
+                  .fontSize(11)
+                  .fontColor(item.row.learnStatus === 'mastered' ? C_PRIMARY : C_AMBER)
+                Text(item.row.dueAt <= Date.now() ? '待复习' : '已排期')
+                  .fontSize(11)
+                  .fontColor(C_SUB)
+              }
+              .alignItems(HorizontalAlign.End)
+            }
+            .width('100%')
+            .padding(12)
+            .backgroundColor(C_CARD)
+            .borderRadius(12)
+            .border({ width: 1, color: C_LINE })
+            .onClick(() => {
+              this.openDetail(item.row.wordId, 'vocab');
+            })
+          }
+        }, (item: VocabView) => `${item.row.id}`)
+      }
+
+      // 底部留白，避免最后一条贴住底部导航栏
+      ListItem() {
+        Row() {
+        }
+        .width('100%')
+        .height(12)
       }
     }
     .width('100%')
     .height('100%')
     .padding({ left: 16, right: 16, top: 14 })
+    .scrollBar(BarState.Off)
+  }
+
+  @Builder
+  VocabEntryCard(title: string, subtitle: string, url: string) {
+    Column({ space: 4 }) {
+      Row() {
+        Text(title)
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(C_INK)
+        Blank()
+        Text('›')
+          .fontSize(16)
+          .fontColor(C_PRIMARY)
+      }
+      .width('100%')
+
+      Text(subtitle)
+        .fontSize(11)
+        .fontColor(C_SUB)
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .width('100%')
+    }
+    .layoutWeight(1)
+    .padding(12)
+    .backgroundColor(C_CARD)
+    .borderRadius(12)
+    .border({ width: 1, color: C_LINE })
+    .onClick(() => {
+      router.pushUrl({ url: url });
+    })
   }
 
   // ------------------------------------------------------------------ 文章列表与管理

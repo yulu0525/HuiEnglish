@@ -24,7 +24,8 @@ public class AppProperties {
         private String privateKeyPath = "";
         private String publicKeyPath = "";
         private int accessTokenMinutes = 30;
-        private int refreshTokenDays = 30;
+        /** 刷新令牌有效期（天）：默认 10 年，每次刷新自动滑动续期，实现长期/永久登录 */
+        private int refreshTokenDays = 3650;
     }
 
     @Data

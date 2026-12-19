@@ -749,6 +749,8 @@ export class ApiClient {
   static baseUrl: string = 'http://english.huixinet.com:8601'; //http://192.168.1.95:8080';
   private static accessToken: string = '';
   private static refreshToken: string = '';
+  /** 并发请求同时遇到访问令牌过期时的刷新单飞任务，避免重复消费一次性 refreshToken 触发会话吊销 */
+  private static refreshing: Promise<boolean> | null = null;
   private static userId: number = 0;
   private static nickname: string = '';
   private static phoneMasked: string = '';
@@ -866,8 +868,100 @@ export class ApiClient {
     return headers;
   }
 
-  private static async request<T>(method: http.RequestMethod, path: string, body: Object | null): Promise<T> {
+  /** 访问令牌失效相关错误码：10030 无效 / 10031 过期（服务端返回 HTTP 401） */
+  private static isAuthExpiredCode(code: number): boolean {
+    return code === 10030 || code === 10031;
+  }
+
+  /** 刷新令牌彻底失效：需清理本地登录态并引导重新登录；网络异常不清理，留待下次重试 */
+  private static isRefreshInvalidCode(code: number): boolean {
+    return code === 10025 || code === 10030 || code === 10031 || code === 10032 || code === 10033;
+  }
+
+  /**
+   * 用 refreshToken 换新的一对令牌。
+   * usedToken 为发起原请求时使用的 accessToken：若已被其他请求刷新，直接返回 true 重试原请求。
+   */
+  private static async tryRefreshAccessToken(usedToken: string): Promise<boolean> {
+    if (ApiClient.accessToken.length > 0 && ApiClient.accessToken !== usedToken) {
+      return true;
+    }
+    if (ApiClient.refreshToken.length === 0) {
+      return false;
+    }
+    if (ApiClient.refreshing !== null) {
+      return await ApiClient.refreshing;
+    }
+    const task: Promise<boolean> = ApiClient.doRefreshAccessToken();
+    ApiClient.refreshing = task;
+    try {
+      return await task;
+    } finally {
+      ApiClient.refreshing = null;
+    }
+  }
+
+  private static async doRefreshAccessToken(): Promise<boolean> {
+    const refreshToken: string = ApiClient.refreshToken;
     const request = http.createHttp();
+    let envelope: ApiEnvelope<LoginResult> | null = null;
+    try {
+      const options: http.HttpRequestOptions = {
+        method: http.RequestMethod.POST,
+        header: { 'Content-Type': 'application/json' },
+        extraData: JSON.stringify({ refreshToken: refreshToken }),
+        expectDataType: http.HttpDataType.STRING,
+        connectTimeout: 10000,
+        readTimeout: 20000
+      };
+      const response = await request.request(ApiClient.baseUrl + '/api/v1/auth/token/refresh', options);
+      const text: string = response.result as string;
+      envelope = JSON.parse(text) as ApiEnvelope<LoginResult>;
+    } catch (e) {
+      // 网络异常或响应无法解析：保留 refreshToken，下次请求继续尝试
+      console.warn(`refresh access token failed: ${JSON.stringify(e)}`);
+      envelope = null;
+    } finally {
+      request.destroy();
+    }
+    if (envelope === null) {
+      return false;
+    }
+    const env: ApiEnvelope<LoginResult> = envelope;
+    if (env.code === 0 && env.data !== undefined && env.data !== null) {
+      const data: LoginResult = env.data;
+      const access: string = ApiClient.asString(data.accessToken);
+      const nextRefresh: string = ApiClient.asString(data.refreshToken);
+      if (access.length === 0) {
+        return false;
+      }
+      ApiClient.accessToken = access;
+      if (nextRefresh.length > 0) {
+        ApiClient.refreshToken = nextRefresh;
+      }
+      const user: UserView | undefined = data.user;
+      if (user !== undefined && user !== null) {
+        if (typeof user.id === 'number' && user.id > 0) {
+          ApiClient.userId = user.id;
+        }
+        ApiClient.nickname = ApiClient.asString(user.nickname);
+        ApiClient.phoneMasked = ApiClient.asString(user.phone);
+      }
+      ApiClient.persist();
+      return true;
+    }
+    if (ApiClient.isRefreshInvalidCode(env.code)) {
+      // 会话被真正吊销（修改密码/退出/刷新令牌过期）：清理本地登录态
+      ApiClient.clearTokens();
+    }
+    return false;
+  }
+
+  private static async request<T>(method: http.RequestMethod, path: string, body: Object | null,
+    allowRefresh: boolean = true): Promise<T> {
+    const usedToken: string = ApiClient.accessToken;
+    const request = http.createHttp();
+    let envelope: ApiEnvelope<T> | null = null;
     try {
       const options: http.HttpRequestOptions = {
         method: method,
@@ -881,14 +975,25 @@ export class ApiClient {
       }
       const response = await request.request(ApiClient.baseUrl + path, options);
       const text: string = response.result as string;
-      const envelope: ApiEnvelope<T> = JSON.parse(text) as ApiEnvelope<T>;
-      if (envelope.code !== 0) {
-        throw new Error(envelope.message);
-      }
-      return envelope.data;
+      envelope = JSON.parse(text) as ApiEnvelope<T>;
     } finally {
       request.destroy();
     }
+    if (envelope === null) {
+      throw new Error('网络请求失败，请稍后重试');
+    }
+    const env: ApiEnvelope<T> = envelope;
+    if (env.code !== 0) {
+      // 访问令牌过期：自动用 refreshToken 换新令牌并重试一次原请求，用户无感知
+      if (allowRefresh && ApiClient.isAuthExpiredCode(env.code) && usedToken.length > 0) {
+        const refreshed: boolean = await ApiClient.tryRefreshAccessToken(usedToken);
+        if (refreshed) {
+          return ApiClient.request<T>(method, path, body, false);
+        }
+      }
+      throw new Error(env.message);
+    }
+    return env.data;
   }
 
   static async sendSms(phone: string, scene: string): Promise<number> {
@@ -1186,16 +1291,19 @@ export class ApiClient {
 
   /** 上传会议音频原始字节：服务端保存到阿里云 OSS 后异步转写与总结，返回转写中的会议详情 */
   static async uploadMeeting(fileName: string, title: string, source: string, expectedSpeakers: number,
-    contentType: string, data: ArrayBuffer): Promise<MeetingDetail> {
+    contentType: string, data: ArrayBuffer, allowRefresh: boolean = true): Promise<MeetingDetail> {
     const query: string = `?fileName=${encodeURIComponent(fileName)}&title=${encodeURIComponent(title)}`
       + `&source=${encodeURIComponent(source)}&expectedSpeakers=${expectedSpeakers}`;
+    const usedToken: string = ApiClient.accessToken;
     const request = http.createHttp();
+    let envelope: ApiEnvelope<MeetingDetail> | null = null;
+    let status: number = 0;
     try {
       const headers: Record<string, string> = {
         'Content-Type': contentType.length > 0 ? contentType : 'application/octet-stream'
       };
-      if (ApiClient.accessToken.length > 0) {
-        headers['Authorization'] = `Bearer ${ApiClient.accessToken}`;
+      if (usedToken.length > 0) {
+        headers['Authorization'] = `Bearer ${usedToken}`;
       }
       const options: http.HttpRequestOptions = {
         method: http.RequestMethod.POST,
@@ -1206,23 +1314,30 @@ export class ApiClient {
         readTimeout: 300000
       };
       const response = await request.request(ApiClient.baseUrl + '/api/v1/meetings' + query, options);
+      status = response.responseCode;
       const text: string = response.result as string;
-      let envelope: ApiEnvelope<MeetingDetail> | null = null;
       try {
         envelope = JSON.parse(text) as ApiEnvelope<MeetingDetail>;
       } catch (e) {
         envelope = null;
       }
-      if (envelope === null) {
-        throw new Error(`上传失败（HTTP ${response.responseCode}），请检查网络后重试`);
-      }
-      if (envelope.code !== 0) {
-        throw new Error(envelope.message);
-      }
-      return envelope.data;
     } finally {
       request.destroy();
     }
+    if (envelope === null) {
+      throw new Error(`上传失败（HTTP ${status}），请检查网络后重试`);
+    }
+    const env: ApiEnvelope<MeetingDetail> = envelope;
+    if (env.code !== 0) {
+      if (allowRefresh && ApiClient.isAuthExpiredCode(env.code) && usedToken.length > 0) {
+        const refreshed: boolean = await ApiClient.tryRefreshAccessToken(usedToken);
+        if (refreshed) {
+          return ApiClient.uploadMeeting(fileName, title, source, expectedSpeakers, contentType, data, false);
+        }
+      }
+      throw new Error(env.message);
+    }
+    return env.data;
   }
 
   /** 重命名会议 */
@@ -1303,8 +1418,13 @@ export class ApiClient {
     await ApiClient.request<Object>(http.RequestMethod.DELETE, `/api/v1/meeting-persons/${id}`, null);
   }
 
-  private static async requestBinary(path: string): Promise<ArrayBuffer> {
+  private static async requestBinary(path: string, allowRefresh: boolean = true): Promise<ArrayBuffer> {
+    const usedToken: string = ApiClient.accessToken;
     const request = http.createHttp();
+    let ok: boolean = false;
+    let status: number = 0;
+    let errorMessage: string = '';
+    let result: ArrayBuffer | null = null;
     try {
       const options: http.HttpRequestOptions = {
         method: http.RequestMethod.GET,
@@ -1314,25 +1434,38 @@ export class ApiClient {
         readTimeout: 120000
       };
       const response = await request.request(ApiClient.baseUrl + path, options);
-      if (response.responseCode !== 200) {
-        let message: string = `导出失败（HTTP ${response.responseCode}）`;
-        const result: string | Object | ArrayBuffer = response.result;
-        if (typeof result === 'string') {
+      status = response.responseCode;
+      if (status === 200) {
+        ok = true;
+        result = response.result as ArrayBuffer;
+      } else {
+        errorMessage = `导出失败（HTTP ${status}）`;
+        const body: string | Object | ArrayBuffer = response.result;
+        if (typeof body === 'string') {
           try {
-            const body: ApiErrorBody = JSON.parse(result) as ApiErrorBody;
-            if (body.message !== undefined && body.message.length > 0) {
-              message = body.message;
+            const errBody: ApiErrorBody = JSON.parse(body) as ApiErrorBody;
+            if (errBody.message !== undefined && errBody.message.length > 0) {
+              errorMessage = body.length > 0 ? String(errBody.message) : errorMessage;
             }
           } catch (e) {
-            console.warn(`requestBinary error body parse failed: ${result.substring(0, 120)}`);
+            console.warn(`requestBinary error body parse failed: ${body.substring(0, 120)}`);
           }
         }
-        throw new Error(message);
       }
-      return response.result as ArrayBuffer;
     } finally {
       request.destroy();
     }
+    if (ok && result !== null) {
+      return result;
+    }
+    if (allowRefresh && status === 401 && usedToken.length > 0) {
+      const refreshed: boolean = await ApiClient.tryRefreshAccessToken(usedToken);
+      if (refreshed) {
+        return ApiClient.requestBinary(path, false);
+      }
+      errorMessage = '登录状态已失效，请重新登录';
+    }
+    throw new Error(errorMessage.length > 0 ? errorMessage : `导出失败（HTTP ${status}）`);
   }
 
   /** 增量拉取云端学习数据（生词 / 复习流水 / 日报），按游标分页 */
@@ -1364,21 +1497,37 @@ export class ApiClient {
    */
   static async streamAi(req: AiArticleRequest, onDelta: (text: string) => void,
     onDone: (model: string, chars: number, articleId: number) => void,
-    onError: (code: number, message: string) => void): Promise<void> {
+    onError: (code: number, message: string) => void, allowRefresh: boolean = true): Promise<void> {
     if (!ApiClient.isLoggedIn()) {
       onError(10030, '请先登录后再使用 AI 生成');
       return;
     }
+    const usedToken: string = ApiClient.accessToken;
     const request = http.createHttp();
     let buffer: string = '';
     let currentEvent: string = '';
     let finished: boolean = false;
     let responseStatus: number = 0;
     let rawBody: string = '';
+    let authExpired: boolean = false;
+    let authErrorCode: number = 10030;
+    let authErrorMessage: string = '登录状态已失效，请重新登录';
     let settle: (value: void) => void = (): void => {};
     const completed: Promise<void> = new Promise<void>((resolve: (value: void) => void) => {
       settle = resolve;
     });
+
+    const emitError = (code: number, message: string): void => {
+      finished = true;
+      if (allowRefresh && ApiClient.isAuthExpiredCode(code) && usedToken.length > 0) {
+        authExpired = true;
+        authErrorCode = code;
+        authErrorMessage = message;
+      } else {
+        onError(code, message);
+      }
+      settle();
+    };
 
     const handleLine = (line: string): void => {
       const trimmed: string = line.trim();
@@ -1414,9 +1563,7 @@ export class ApiClient {
         } else if (currentEvent === 'error') {
           const err: AiStreamError = JSON.parse(payload) as AiStreamError;
           if (!finished) {
-            finished = true;
-            onError(err.code, err.message);
-            settle();
+            emitError(err.code, err.message);
           }
         }
       } catch (e) {
@@ -1454,9 +1601,7 @@ export class ApiClient {
           console.warn(`streamAi error body parse failed: ${body.substring(0, 200)}`);
         }
       }
-      finished = true;
-      onError(code, message);
-      settle();
+      emitError(code, message);
     };
 
     const decoder: util.TextDecoder = util.TextDecoder.create('utf-8');
@@ -1497,6 +1642,14 @@ export class ApiClient {
       }
     } finally {
       request.destroy();
+    }
+    if (authExpired) {
+      const refreshed: boolean = await ApiClient.tryRefreshAccessToken(usedToken);
+      if (refreshed) {
+        await ApiClient.streamAi(req, onDelta, onDone, onError, false);
+        return;
+      }
+      onError(authErrorCode, authErrorMessage);
     }
   }
 }
