@@ -64,6 +64,15 @@ interface HttpErrLike {
 interface EmptyRequest {
 }
 
+interface MeetingTitleBody {
+  title: string;
+}
+
+interface MeetingSpeakerMergeBody {
+  fromSpeakerId: number;
+  toSpeakerId: number;
+}
+
 export interface ReportSummary {
   period: string;
   periodKey: string;
@@ -345,6 +354,326 @@ export interface SyncPushResult {
 
 export interface SyncPushResponse {
   results: SyncPushResult[];
+}
+
+/** AI 语音工作台：结构化分析、项目、主题与记录 */
+export interface WorkspaceActionItem {
+  action: string;
+  priority: string;
+  dueHint: string;
+  rationale: string;
+}
+
+export interface WorkspaceAnalysis {
+  mode: string;
+  summary: string;
+  keyPoints: string[];
+  highlights: string[];
+  enhancement: string;
+  inferences: string[];
+  conclusion: string;
+  actionPlan: WorkspaceActionItem[];
+  aiGenerated: boolean;
+}
+
+export interface WorkspaceProject {
+  id: number;
+  name: string;
+  description: string;
+  color: string;
+  status: string;
+  topicCount: number;
+  noteCount: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface WorkspaceTopic {
+  id: number;
+  name: string;
+  description: string;
+  projectId: number | null;
+  projectName?: string | null;
+  noteCount: number;
+  analysis?: WorkspaceAnalysis | null;
+  analyzedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface WorkspaceNote {
+  id: number;
+  noteType: string;
+  title: string;
+  content: string;
+  source: string;
+  fileName?: string;
+  projectId: number | null;
+  topicId: number | null;
+  projectName?: string | null;
+  topicName?: string | null;
+  analysis?: WorkspaceAnalysis | null;
+  analyzedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface WorkspaceOverview {
+  projects: WorkspaceProject[];
+  topics: WorkspaceTopic[];
+  notes: WorkspaceNote[];
+}
+
+export interface WorkspaceTopicDetail {
+  topic: WorkspaceTopic;
+  notes: WorkspaceNote[];
+}
+
+export interface WorkspaceAppendResult {
+  note: WorkspaceNote;
+  topic: WorkspaceTopic;
+}
+
+export interface WorkspaceAnalyzeResult {
+  analysis: WorkspaceAnalysis;
+  note?: WorkspaceNote | null;
+  topic?: WorkspaceTopic | null;
+}
+
+export interface WorkspaceProjectRequest {
+  name: string;
+  description: string;
+  color: string;
+}
+
+export interface WorkspaceTopicRequest {
+  name: string;
+  description: string;
+  projectId: number | null;
+}
+
+export interface WorkspaceNoteRequest {
+  content: string;
+  noteType: string;
+  projectId: number | null;
+  topicId: number | null;
+  title?: string;
+  source: string;
+  fileName?: string;
+  analyze: boolean;
+}
+
+export interface WorkspaceAppendRequest {
+  content: string;
+  title?: string;
+  source: string;
+  analyze: boolean;
+}
+
+export interface WorkspaceAnalyzeRequest {
+  mode: string;
+}
+
+export interface WorkspaceFileAnalyzeRequest {
+  fileName: string;
+  contentBase64: string;
+  projectId: number | null;
+  topicId: number | null;
+  noteType: string;
+  mode: string;
+}
+
+export interface WorkspaceExportFile {
+  data: ArrayBuffer;
+  format: string;
+}
+
+// ------------------------------------------------------------------ 会议录音与转写总结
+
+export interface MeetingPerson {
+  id: number;
+  name: string;
+  alias: string;
+  notes: string;
+  color: string;
+  sampleCount: number;
+  meetingCount: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface MeetingPersonRequest {
+  name?: string;
+  alias?: string;
+  notes?: string;
+  color?: string;
+}
+
+export interface MeetingView {
+  id: number;
+  title: string;
+  source: string;
+  status: string;
+  fileName: string;
+  fileSize: number;
+  contentType: string;
+  durationMs: number;
+  storageProvider: string;
+  bucket: string;
+  objectKey: string;
+  asrProvider: string;
+  expectedSpeakers: number;
+  speakerCount: number;
+  segmentCount: number;
+  transcriptVersion: number;
+  errorMessage: string;
+  summaryStatus: string;
+  summaryError: string;
+  summarizedAt?: string | null;
+  transcribedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface MeetingListItem {
+  id: number;
+  title: string;
+  source: string;
+  status: string;
+  fileName: string;
+  fileSize: number;
+  durationMs: number;
+  speakerCount: number;
+  segmentCount: number;
+  pendingSpeakerCount: number;
+  summaryStatus: string;
+  errorMessage: string;
+  createdAt?: string;
+  transcribedAt?: string | null;
+  updatedAt?: string;
+}
+
+export interface MeetingCandidate {
+  personId: number;
+  name: string;
+  alias: string;
+  score: number;
+}
+
+export interface MeetingSpeaker {
+  id: number;
+  speakerKey: string;
+  autoLabel: string;
+  displayName: string;
+  personId: number | null;
+  personAlias: string;
+  personNotes: string;
+  personColor: string;
+  recognitionStatus: string;
+  confidence: number;
+  candidatePersonId: number | null;
+  candidateName: string;
+  candidateAlias: string;
+  candidateScore: number;
+  candidates: MeetingCandidate[];
+  featureStatus: string;
+  featureReason: string;
+  featureDurationMs: number;
+  segmentCount: number;
+}
+
+export interface MeetingSegment {
+  id: number;
+  speakerId: number;
+  speakerName: string;
+  speakerAlias: string;
+  speakerColor: string;
+  recognitionStatus: string;
+  seq: number;
+  beginMs: number;
+  endMs: number;
+  beginLabel: string;
+  endLabel: string;
+  text: string;
+  note: string;
+  textEdited: boolean;
+}
+
+export interface MeetingSpeakerGroup {
+  speakerId: number;
+  speakerName: string;
+  speakerAlias: string;
+  speakerColor: string;
+  recognitionStatus: string;
+  pending: boolean;
+  segmentCount: number;
+  totalDurationMs: number;
+  segments: MeetingSegment[];
+}
+
+export interface MeetingActionItem {
+  action: string;
+  owner: string;
+  dueHint: string;
+  priority: string;
+  rationale: string;
+}
+
+export interface MeetingSpeakerViewpoint {
+  speakerName: string;
+  standpoint: string;
+  keyPoints: string[];
+}
+
+export interface MeetingSummary {
+  summary: string;
+  keyPoints: string[];
+  decisions: string[];
+  actionItems: MeetingActionItem[];
+  speakerViewpoints: MeetingSpeakerViewpoint[];
+  openQuestions: string[];
+  risks: string[];
+  aiGenerated: boolean;
+  note: string;
+  generatedAt?: string | null;
+}
+
+export interface MeetingDetail {
+  meeting: MeetingView;
+  speakers: MeetingSpeaker[];
+  segments: MeetingSegment[];
+  speakerGroups: MeetingSpeakerGroup[];
+  summary: MeetingSummary | null;
+  pendingSpeakerCount: number;
+  persons: MeetingPerson[];
+  audioUrl: string;
+  audioUrlExpiresInSeconds: number;
+}
+
+export interface MeetingSpeakerAssignRequest {
+  personId?: number;
+  displayName?: string;
+  newPersonName?: string;
+  alias?: string;
+  notes?: string;
+  rejectCandidate?: boolean;
+}
+
+export interface MeetingSegmentUpdateRequest {
+  text?: string;
+  note?: string;
+  speakerId?: number;
+}
+
+export interface MeetingAudioUrlResult {
+  url: string;
+  expiresInSeconds: number;
+  fileName: string;
+}
+
+export interface MeetingExportFile {
+  data: ArrayBuffer;
+  format: string;
 }
 
 /**
@@ -658,6 +987,238 @@ export class ApiClient {
   /** AI 造句批改：非流式返回结构化评分、问题清单与更地道版本 */
   static async evaluatePractice(req: PracticeEvaluateRequest): Promise<PracticeEvaluateResult> {
     return ApiClient.request<PracticeEvaluateResult>(http.RequestMethod.POST, '/api/v1/practice/evaluate', req);
+  }
+
+  // ------------------------------------------------------------ AI 语音工作台
+
+  /** 工作台概览：项目 / 主题 / 最近记录 */
+  static async workspaceOverview(): Promise<WorkspaceOverview> {
+    return ApiClient.request<WorkspaceOverview>(http.RequestMethod.GET, '/api/v1/ai-workspace/overview', null);
+  }
+
+  static async createWorkspaceProject(req: WorkspaceProjectRequest): Promise<WorkspaceProject> {
+    return ApiClient.request<WorkspaceProject>(http.RequestMethod.POST, '/api/v1/ai-workspace/projects', req);
+  }
+
+  static async deleteWorkspaceProject(id: number): Promise<void> {
+    await ApiClient.request<Object>(http.RequestMethod.DELETE, `/api/v1/ai-workspace/projects/${id}`, null);
+  }
+
+  static async createWorkspaceTopic(req: WorkspaceTopicRequest): Promise<WorkspaceTopic> {
+    return ApiClient.request<WorkspaceTopic>(http.RequestMethod.POST, '/api/v1/ai-workspace/topics', req);
+  }
+
+  static async getWorkspaceTopic(id: number): Promise<WorkspaceTopicDetail> {
+    return ApiClient.request<WorkspaceTopicDetail>(http.RequestMethod.GET, `/api/v1/ai-workspace/topics/${id}`, null);
+  }
+
+  static async deleteWorkspaceTopic(id: number): Promise<void> {
+    await ApiClient.request<Object>(http.RequestMethod.DELETE, `/api/v1/ai-workspace/topics/${id}`, null);
+  }
+
+  static async appendWorkspaceTopic(topicId: number, req: WorkspaceAppendRequest): Promise<WorkspaceAppendResult> {
+    return ApiClient.request<WorkspaceAppendResult>(http.RequestMethod.POST,
+      `/api/v1/ai-workspace/topics/${topicId}/append`, req);
+  }
+
+  static async analyzeWorkspaceTopic(topicId: number, mode: string): Promise<WorkspaceAnalyzeResult> {
+    const body: WorkspaceAnalyzeRequest = { mode: mode };
+    return ApiClient.request<WorkspaceAnalyzeResult>(http.RequestMethod.POST,
+      `/api/v1/ai-workspace/topics/${topicId}/analyze`, body);
+  }
+
+  static async createWorkspaceNote(req: WorkspaceNoteRequest): Promise<WorkspaceNote> {
+    return ApiClient.request<WorkspaceNote>(http.RequestMethod.POST, '/api/v1/ai-workspace/notes', req);
+  }
+
+  static async getWorkspaceNote(id: number): Promise<WorkspaceNote> {
+    return ApiClient.request<WorkspaceNote>(http.RequestMethod.GET, `/api/v1/ai-workspace/notes/${id}`, null);
+  }
+
+  static async deleteWorkspaceNote(id: number): Promise<void> {
+    await ApiClient.request<Object>(http.RequestMethod.DELETE, `/api/v1/ai-workspace/notes/${id}`, null);
+  }
+
+  static async analyzeWorkspaceNote(noteId: number, mode: string): Promise<WorkspaceAnalyzeResult> {
+    const body: WorkspaceAnalyzeRequest = { mode: mode };
+    return ApiClient.request<WorkspaceAnalyzeResult>(http.RequestMethod.POST,
+      `/api/v1/ai-workspace/notes/${noteId}/analyze`, body);
+  }
+
+  /** 上传文件 base64 文本：服务端提取 docx/xlsx/pptx/pdf/txt 等文本并自动做 AI 分析 */
+  static async analyzeWorkspaceFile(req: WorkspaceFileAnalyzeRequest): Promise<WorkspaceNote> {
+    return ApiClient.request<WorkspaceNote>(http.RequestMethod.POST, '/api/v1/ai-workspace/files/analyze', req);
+  }
+
+  /** 导出 Markdown / Word / Excel 二进制内容 */
+  static async exportWorkspace(scope: string, id: number, format: string): Promise<WorkspaceExportFile> {
+    const path: string = `/api/v1/ai-workspace/export?scope=${encodeURIComponent(scope)}&id=${id}`
+      + `&format=${encodeURIComponent(format)}`;
+    const data: ArrayBuffer = await ApiClient.requestBinary(path);
+    return { data: data, format: format };
+  }
+
+  // ------------------------------------------------------------------ 会议录音与转写总结
+
+  /** 会议列表（最新在前） */
+  static async listMeetings(): Promise<MeetingListItem[]> {
+    return ApiClient.request<MeetingListItem[]>(http.RequestMethod.GET, '/api/v1/meetings', null);
+  }
+
+  /** 会议详情（转写原文、说话人、待确认候选、总结、人员库与音频临时地址） */
+  static async getMeeting(id: number): Promise<MeetingDetail> {
+    return ApiClient.request<MeetingDetail>(http.RequestMethod.GET, `/api/v1/meetings/${id}`, null);
+  }
+
+  /** 上传会议音频原始字节：服务端保存到阿里云 OSS 后异步转写与总结，返回转写中的会议详情 */
+  static async uploadMeeting(fileName: string, title: string, source: string, expectedSpeakers: number,
+    contentType: string, data: ArrayBuffer): Promise<MeetingDetail> {
+    const query: string = `?fileName=${encodeURIComponent(fileName)}&title=${encodeURIComponent(title)}`
+      + `&source=${encodeURIComponent(source)}&expectedSpeakers=${expectedSpeakers}`;
+    const request = http.createHttp();
+    try {
+      const headers: Record<string, string> = {
+        'Content-Type': contentType.length > 0 ? contentType : 'application/octet-stream'
+      };
+      if (ApiClient.accessToken.length > 0) {
+        headers['Authorization'] = `Bearer ${ApiClient.accessToken}`;
+      }
+      const options: http.HttpRequestOptions = {
+        method: http.RequestMethod.POST,
+        header: headers,
+        extraData: data,
+        expectDataType: http.HttpDataType.STRING,
+        connectTimeout: 15000,
+        readTimeout: 300000
+      };
+      const response = await request.request(ApiClient.baseUrl + '/api/v1/meetings' + query, options);
+      const text: string = response.result as string;
+      let envelope: ApiEnvelope<MeetingDetail> | null = null;
+      try {
+        envelope = JSON.parse(text) as ApiEnvelope<MeetingDetail>;
+      } catch (e) {
+        envelope = null;
+      }
+      if (envelope === null) {
+        throw new Error(`上传失败（HTTP ${response.responseCode}），请检查网络后重试`);
+      }
+      if (envelope.code !== 0) {
+        throw new Error(envelope.message);
+      }
+      return envelope.data;
+    } finally {
+      request.destroy();
+    }
+  }
+
+  /** 重命名会议 */
+  static async renameMeeting(id: number, title: string): Promise<MeetingDetail> {
+    const body: MeetingTitleBody = { title: title };
+    return ApiClient.request<MeetingDetail>(http.RequestMethod.PATCH, `/api/v1/meetings/${id}`, body);
+  }
+
+  /** 删除会议（同时清理音频对象与特征样本） */
+  static async deleteMeeting(id: number): Promise<void> {
+    await ApiClient.request<Object>(http.RequestMethod.DELETE, `/api/v1/meetings/${id}`, null);
+  }
+
+  /** 重新转写与总结（清空旧转写结果并递增转写版本） */
+  static async retryMeeting(id: number): Promise<MeetingDetail> {
+    const body: EmptyRequest = {};
+    return ApiClient.request<MeetingDetail>(http.RequestMethod.POST, `/api/v1/meetings/${id}/retry`, body);
+  }
+
+  /** 基于当前（可人工校正后的）发言原文重新生成 AI 总结 */
+  static async summarizeMeeting(id: number): Promise<MeetingDetail> {
+    const body: EmptyRequest = {};
+    return ApiClient.request<MeetingDetail>(http.RequestMethod.POST, `/api/v1/meetings/${id}/summarize`, body);
+  }
+
+  /** 获取会议音频临时访问地址 */
+  static async meetingAudioUrl(id: number): Promise<MeetingAudioUrlResult> {
+    return ApiClient.request<MeetingAudioUrlResult>(http.RequestMethod.GET,
+      `/api/v1/meetings/${id}/audio-url`, null);
+  }
+
+  /** 人工标注 / 更正说话人：指定已有人员、新建人员、更新别名备注，或忽略候选 */
+  static async assignMeetingSpeaker(meetingId: number, speakerId: number,
+    req: MeetingSpeakerAssignRequest): Promise<MeetingDetail> {
+    return ApiClient.request<MeetingDetail>(http.RequestMethod.PATCH,
+      `/api/v1/meetings/${meetingId}/speakers/${speakerId}`, req);
+  }
+
+  /** 合并同一人的两个说话人（from 的片段并入 to，并迁移/清理特征样本） */
+  static async mergeMeetingSpeakers(meetingId: number, fromSpeakerId: number,
+    toSpeakerId: number): Promise<MeetingDetail> {
+    const body: MeetingSpeakerMergeBody = { fromSpeakerId: fromSpeakerId, toSpeakerId: toSpeakerId };
+    return ApiClient.request<MeetingDetail>(http.RequestMethod.POST,
+      `/api/v1/meetings/${meetingId}/speakers/merge`, body);
+  }
+
+  /** 修改发言片段：校正原文、补充备注、移动到其他说话人 */
+  static async updateMeetingSegment(meetingId: number, segmentId: number,
+    req: MeetingSegmentUpdateRequest): Promise<MeetingDetail> {
+    return ApiClient.request<MeetingDetail>(http.RequestMethod.PATCH,
+      `/api/v1/meetings/${meetingId}/segments/${segmentId}`, req);
+  }
+
+  /** 导出会议纪要（md / docx / xlsx 二进制） */
+  static async exportMeeting(id: number, format: string): Promise<MeetingExportFile> {
+    const path: string = `/api/v1/meetings/${id}/export?format=${encodeURIComponent(format)}`;
+    const data: ArrayBuffer = await ApiClient.requestBinary(path);
+    return { data: data, format: format };
+  }
+
+  /** 人员库列表 */
+  static async listMeetingPersons(): Promise<MeetingPerson[]> {
+    return ApiClient.request<MeetingPerson[]>(http.RequestMethod.GET, '/api/v1/meeting-persons', null);
+  }
+
+  /** 新建人员（保存姓名、别名、备注与颜色） */
+  static async createMeetingPerson(req: MeetingPersonRequest): Promise<MeetingPerson> {
+    return ApiClient.request<MeetingPerson>(http.RequestMethod.POST, '/api/v1/meeting-persons', req);
+  }
+
+  /** 更新人员资料 */
+  static async updateMeetingPerson(id: number, req: MeetingPersonRequest): Promise<MeetingPerson> {
+    return ApiClient.request<MeetingPerson>(http.RequestMethod.PATCH, `/api/v1/meeting-persons/${id}`, req);
+  }
+
+  /** 删除人员（解除其与会议说话人的关联，并移除其声学特征样本） */
+  static async deleteMeetingPerson(id: number): Promise<void> {
+    await ApiClient.request<Object>(http.RequestMethod.DELETE, `/api/v1/meeting-persons/${id}`, null);
+  }
+
+  private static async requestBinary(path: string): Promise<ArrayBuffer> {
+    const request = http.createHttp();
+    try {
+      const options: http.HttpRequestOptions = {
+        method: http.RequestMethod.GET,
+        header: ApiClient.authHeader(),
+        expectDataType: http.HttpDataType.ARRAY_BUFFER,
+        connectTimeout: 10000,
+        readTimeout: 120000
+      };
+      const response = await request.request(ApiClient.baseUrl + path, options);
+      if (response.responseCode !== 200) {
+        let message: string = `导出失败（HTTP ${response.responseCode}）`;
+        const result: string | Object | ArrayBuffer = response.result;
+        if (typeof result === 'string') {
+          try {
+            const body: ApiErrorBody = JSON.parse(result) as ApiErrorBody;
+            if (body.message !== undefined && body.message.length > 0) {
+              message = body.message;
+            }
+          } catch (e) {
+            console.warn(`requestBinary error body parse failed: ${result.substring(0, 120)}`);
+          }
+        }
+        throw new Error(message);
+      }
+      return response.result as ArrayBuffer;
+    } finally {
+      request.destroy();
+    }
   }
 
   /** 增量拉取云端学习数据（生词 / 复习流水 / 日报），按游标分页 */

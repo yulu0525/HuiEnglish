@@ -10,6 +10,12 @@
     "pages/WordDetailPage",
     "pages/ScenePage",
     "pages/TipsPage",
-    "pages/PracticePage"
+    "pages/PracticePage",
+    "pages/AiNotePage",
+    "pages/AiTopicPage",
+    "pages/MeetingListPage",
+    "pages/MeetingRecordPage",
+    "pages/MeetingDetailPage",
+    "pages/MeetingPersonsPage"
   ]
 }

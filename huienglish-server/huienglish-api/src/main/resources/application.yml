@@ -104,6 +104,32 @@ app:
     expire-at: ${ALIYUN_NLS_EXPIRE_AT:}
   ai:
     timeout-seconds: ${AI_TIMEOUT_SECONDS:30}
+  # 会议音频对象存储：默认使用阿里云 OSS 张北内网 Endpoint（huixi-app bucket）
+  oss:
+    endpoint: ${ALIYUN_OSS_ENDPOINT:oss-cn-zhangjiakou-internal.aliyuncs.com}
+    public-endpoint: ${ALIYUN_OSS_PUBLIC_ENDPOINT:oss-cn-zhangjiakou.aliyuncs.com}
+    bucket: ${ALIYUN_OSS_BUCKET:huixi-app}
+    access-key-id: ${ALIYUN_OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:}
+    security-token: ${ALIYUN_OSS_SECURITY_TOKEN:}
+    key-prefix: ${ALIYUN_OSS_KEY_PREFIX:huienglish/meetings}
+    presign-minutes: ${ALIYUN_OSS_PRESIGN_MINUTES:60}
+  # 会议录音转写：存储、转写服务与说话人自动匹配阈值
+  meeting:
+    storage-provider: ${MEETING_STORAGE_PROVIDER:oss}
+    local-dir: ${MEETING_LOCAL_DIR:./data/meetings}
+    asr-provider: ${MEETING_ASR_PROVIDER:dashscope}
+    max-audio-bytes: ${MEETING_MAX_AUDIO_BYTES:209715200}
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY:}
+      base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/api/v1}
+      model: ${DASHSCOPE_ASR_MODEL:paraformer-v2}
+      poll-interval-ms: ${MEETING_ASR_POLL_INTERVAL_MS:2000}
+      timeout-seconds: ${MEETING_ASR_TIMEOUT_SECONDS:1800}
+    speaker-match:
+      auto-threshold: ${MEETING_SPEAKER_AUTO_THRESHOLD:0.93}
+      pending-threshold: ${MEETING_SPEAKER_PENDING_THRESHOLD:0.88}
+      margin: ${MEETING_SPEAKER_AUTO_MARGIN:0.035}
 
 logging:
   level:

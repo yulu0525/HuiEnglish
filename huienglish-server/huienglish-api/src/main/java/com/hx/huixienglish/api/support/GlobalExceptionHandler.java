@@ -72,6 +72,14 @@ public class GlobalExceptionHandler {
         if (code == ErrorCode.NOT_FOUND.code()) {
             return HttpStatus.NOT_FOUND;
         }
+        if (code == ErrorCode.MEETING_STORAGE_NOT_CONFIGURED.code()
+                || code == ErrorCode.MEETING_ASR_NOT_CONFIGURED.code()) {
+            return HttpStatus.SERVICE_UNAVAILABLE;
+        }
+        if (code == ErrorCode.MEETING_AUDIO_INVALID.code() || code == ErrorCode.MEETING_STORAGE_FAILED.code()
+                || code == ErrorCode.MEETING_ASR_FAILED.code()) {
+            return HttpStatus.BAD_REQUEST;
+        }
         if (code >= 40000 && code < 50000) {
             return code == ErrorCode.AI_UPSTREAM_FAILED.code() || code == ErrorCode.AI_PROVIDER_NOT_CONFIGURED.code()
                     ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.TOO_MANY_REQUESTS;

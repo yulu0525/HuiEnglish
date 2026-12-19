@@ -35,6 +35,11 @@ public enum ErrorCode {
     AI_SCENE_INVALID(40025, "不支持的 AI 场景"),
     SPEECH_QUOTA_EXCEEDED(40031, "今日口语评测次数已用完"),
     SPEECH_NOT_CONFIGURED(40032, "语音评测服务尚未配置"),
+    MEETING_AUDIO_INVALID(40041, "会议音频不合法或超出大小限制"),
+    MEETING_STORAGE_NOT_CONFIGURED(40042, "会议音频存储尚未配置"),
+    MEETING_ASR_NOT_CONFIGURED(40043, "会议转写服务尚未配置"),
+    MEETING_STORAGE_FAILED(40044, "会议音频存储失败"),
+    MEETING_ASR_FAILED(40045, "会议转写失败"),
     SYSTEM_ERROR(50000, "系统繁忙，请稍后重试");
 
     private final int code;

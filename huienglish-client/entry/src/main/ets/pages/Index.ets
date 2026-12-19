@@ -7,6 +7,7 @@ import { Pronouncer } from '../core/speech/Pronouncer';
 import { ApiClient, ArticleSummary, ArticleUpdateRequest, TipItem } from '../core/http/ApiClient';
 import { SyncStore } from '../core/sync/SyncStore';
 import { DailyStatRow, Sm2Result, VocabStats, VocabView, WordEntry } from '../core/model/Types';
+import { AiWorkspaceView } from './AiWorkspacePage';
 
 interface HomeDetailParams {
   wordId: number;
@@ -49,6 +50,8 @@ struct Index {
   @State articlesLoading: boolean = false;
   @State articleError: string = '';
   @State showHiddenArticles: boolean = false;
+  /** AI 工作台刷新信号：从记录 / 主题详情返回首页时自增，触发当前 AI 页重新拉取 */
+  @State aiRefreshTick: number = 0;
   private ctx: common.UIAbilityContext | null = null;
   private dict: DictStore = DictStore.get();
   private tabsController: TabsController = new TabsController();
@@ -115,6 +118,7 @@ struct Index {
   onPageShow(): void {
     this.studyStart = Date.now();
     this.syncLoginState();
+    this.aiRefreshTick += 1;
     this.refreshLocal();
     this.loadArticles();
     this.loadDailyTip();
@@ -246,6 +250,13 @@ struct Index {
         }
 
         TabContent() {
+          AiWorkspaceView({
+            active: this.currentTab === 3,
+            refreshTick: this.aiRefreshTick
+          })
+        }
+
+        TabContent() {
           this.ProfileTab()
         }
       }
@@ -270,7 +281,8 @@ struct Index {
       this.NavItem(0, '今日', $r('app.media.nav_today'), $r('app.media.nav_today_on'))
       this.NavItem(1, '词汇', $r('app.media.nav_vocab'), $r('app.media.nav_vocab_on'))
       this.NavItem(2, '阅读', $r('app.media.nav_read'), $r('app.media.nav_read_on'))
-      this.NavItem(3, '我的', $r('app.media.nav_mine'), $r('app.media.nav_mine_on'))
+      this.NavItem(3, 'AI', $r('app.media.nav_ai'), $r('app.media.nav_ai_on'))
+      this.NavItem(4, '我的', $r('app.media.nav_mine'), $r('app.media.nav_mine_on'))
     }
     .width('100%')
     .height(68)
